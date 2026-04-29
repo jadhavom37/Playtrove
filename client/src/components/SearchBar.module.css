@@ -1,0 +1,24 @@
+.form {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.input {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border: 1px solid #33334a;
+  border-radius: 12px;
+  background: #11111b;
+  color: #f2f2f7;
+}
+
+.button {
+  padding: 0.75rem 1.2rem;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #39ff14, #b026ff);
+  color: #0b0b12;
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -1,0 +1,49 @@
+.container {
+  width: min(1000px, 92%);
+  margin: 2rem auto 3rem;
+}
+
+.backLink {
+  display: inline-block;
+  margin-bottom: 1rem;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.cover {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #2f2f48;
+}
+
+.description {
+  color: #d3d3de;
+}
+
+.playLink {
+  color: #39ff14;
+  font-weight: 700;
+}
+
+.screenshotGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.8rem;
+}
+
+.screenshotGrid img {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid #2f2f48;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+}

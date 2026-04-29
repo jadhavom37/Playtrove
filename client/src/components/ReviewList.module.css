@@ -1,0 +1,23 @@
+.wrapper {
+  margin: 2rem 0;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.item {
+  background: #131321;
+  border: 1px solid #2c2c44;
+  border-radius: 12px;
+  padding: 0.9rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}

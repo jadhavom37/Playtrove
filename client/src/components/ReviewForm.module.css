@@ -1,0 +1,36 @@
+.wrapper {
+  margin: 2rem 0;
+  padding: 1rem;
+  border-radius: 12px;
+  background: #131321;
+  border: 1px solid #2c2c44;
+}
+
+.form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.form input,
+.form textarea {
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid #3a3a5a;
+  background: #0f0f19;
+  color: #f2f2f7;
+}
+
+.form button {
+  width: fit-content;
+  padding: 0.65rem 1rem;
+  border-radius: 10px;
+  border: none;
+  background: #39ff14;
+  color: #121220;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.error {
+  color: #ff6b81;
+}
