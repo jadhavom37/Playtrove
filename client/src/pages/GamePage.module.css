@@ -25,6 +25,18 @@
   color: #d3d3de;
 }
 
+.authGate {
+  margin: 2rem 0;
+  padding: 1rem;
+  border-radius: 12px;
+  background: #131321;
+  border: 1px solid #2c2c44;
+}
+
+.authGate a {
+  font-weight: 700;
+}
+
 .playLink {
   color: #39ff14;
   font-weight: 700;

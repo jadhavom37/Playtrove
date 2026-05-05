@@ -10,14 +10,24 @@ CREATE TABLE IF NOT EXISTS games (
 
 ALTER TABLE games ADD COLUMN IF NOT EXISTS game_url TEXT;
 
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  username VARCHAR(60) NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS reviews (
   id SERIAL PRIMARY KEY,
   game_id INT NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+  user_id INT REFERENCES users(id) ON DELETE SET NULL,
   username VARCHAR(60) NOT NULL,
   rating INT NOT NULL CHECK (rating >= 1 AND rating <= 10),
   review_text TEXT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS user_id INT REFERENCES users(id) ON DELETE SET NULL;
 
 INSERT INTO games (title, genre, description, cover_image_url, release_year, game_url)
 VALUES

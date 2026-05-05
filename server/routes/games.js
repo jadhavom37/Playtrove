@@ -91,7 +91,7 @@ router.get("/:id", async (req, res) => {
     }
 
     const reviewsResult = await pool.query(
-      `SELECT id, game_id, username, rating, review_text, created_at
+      `SELECT id, game_id, user_id, username, rating, review_text, created_at
        FROM reviews
        WHERE game_id = $1
        ORDER BY created_at DESC`,

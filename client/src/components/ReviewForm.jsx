@@ -1,9 +1,8 @@
 import { useState } from "react";
 import styles from "./ReviewForm.module.css";
 
-function ReviewForm({ gameId, onSubmit }) {
+function ReviewForm({ displayName, onSubmit }) {
   const [form, setForm] = useState({
-    username: "",
     rating: "",
     review_text: "",
   });
@@ -14,20 +13,18 @@ function ReviewForm({ gameId, onSubmit }) {
     event.preventDefault();
     setError("");
 
-    if (!form.username.trim() || !form.rating || !form.review_text.trim()) {
-      setError("Please fill in all fields.");
+    if (!form.rating || !form.review_text.trim()) {
+      setError("Please add a rating and your review text.");
       return;
     }
 
     setLoading(true);
     try {
       await onSubmit({
-        game_id: gameId,
-        username: form.username,
         rating: Number(form.rating),
-        review_text: form.review_text,
+        review_text: form.review_text.trim(),
       });
-      setForm({ username: "", rating: "", review_text: "" });
+      setForm({ rating: "", review_text: "" });
     } catch (submitError) {
       setError(submitError.message);
     } finally {
@@ -38,13 +35,10 @@ function ReviewForm({ gameId, onSubmit }) {
   return (
     <section className={styles.wrapper}>
       <h3>Write a Review</h3>
+      <p className={styles.hint}>
+        Posting as <strong>{displayName}</strong>
+      </p>
       <form onSubmit={handleSubmit} className={styles.form}>
-        <input
-          type="text"
-          placeholder="Your username"
-          value={form.username}
-          onChange={(event) => setForm({ ...form, username: event.target.value })}
-        />
         <input
           type="number"
           min="1"

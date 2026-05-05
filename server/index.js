@@ -4,6 +4,7 @@ const cors = require("cors");
 const { waitForDatabase, ensureSchema } = require("./db");
 const gamesRouter = require("./routes/games");
 const reviewsRouter = require("./routes/reviews");
+const authRouter = require("./routes/auth");
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -19,6 +20,7 @@ app.get("/api/health", (_req, res) => {
   res.json({ ok: true });
 });
 
+app.use("/api/auth", authRouter);
 app.use("/api/games", gamesRouter);
 app.use("/api/reviews", reviewsRouter);
 

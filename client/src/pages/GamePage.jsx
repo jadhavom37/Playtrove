@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchGameById, submitReview } from "../api";
+import HeaderNav from "../components/HeaderNav";
 import ReviewForm from "../components/ReviewForm";
 import ReviewList from "../components/ReviewList";
+import { useAuth } from "../context/AuthContext";
 import styles from "./GamePage.module.css";
 
 function GamePage() {
   const { id } = useParams();
+  const { user, token } = useAuth();
   const [game, setGame] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -27,18 +30,24 @@ function GamePage() {
     loadGameDetails();
   }, [id]);
 
-  async function handleReviewSubmit(payload) {
-    await submitReview(payload);
+  async function handleReviewSubmit({ rating, review_text }) {
+    await submitReview({ game_id: game.id, rating, review_text }, token);
     await loadGameDetails();
   }
 
   if (loading) {
-    return <main className={styles.container}>Loading game details...</main>;
+    return (
+      <main className={styles.container}>
+        <HeaderNav />
+        Loading game details...
+      </main>
+    );
   }
 
   if (error || !game) {
     return (
       <main className={styles.container}>
+        <HeaderNav />
         <p>{error || "Game not found."}</p>
         <Link to="/">Back to Homepage</Link>
       </main>
@@ -47,6 +56,7 @@ function GamePage() {
 
   return (
     <main className={styles.container}>
+      <HeaderNav />
       <Link to="/" className={styles.backLink}>
         ← Back to Homepage
       </Link>
@@ -82,7 +92,17 @@ function GamePage() {
         </div>
       </section>
 
-      <ReviewForm gameId={game.id} onSubmit={handleReviewSubmit} />
+      {user ? (
+        <ReviewForm displayName={user.username} onSubmit={handleReviewSubmit} />
+      ) : (
+        <section className={styles.authGate}>
+          <h3>Write a review</h3>
+          <p>
+            <Link to="/login">Log in</Link> or <Link to="/register">create an account</Link> to post a
+            review as yourself.
+          </p>
+        </section>
+      )}
       <ReviewList reviews={game.reviews} />
     </main>
   );

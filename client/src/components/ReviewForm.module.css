@@ -6,6 +6,12 @@
   border: 1px solid #2c2c44;
 }
 
+.hint {
+  margin: 0 0 0.75rem;
+  color: #b8b8c7;
+  font-size: 0.95rem;
+}
+
 .form {
   display: grid;
   gap: 0.75rem;

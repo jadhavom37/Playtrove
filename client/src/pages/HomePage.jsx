@@ -3,6 +3,7 @@ import { fetchGames, searchGames } from "../api";
 import SearchBar from "../components/SearchBar";
 import GameCard from "../components/GameCard";
 import TopRated from "../components/TopRated";
+import HeaderNav from "../components/HeaderNav";
 import styles from "./HomePage.module.css";
 
 function HomePage() {
@@ -45,6 +46,7 @@ function HomePage() {
 
   return (
     <main className={styles.container}>
+      <HeaderNav />
       <header className={styles.header}>
         <h1>Game Discovery & Review</h1>
         <p>Find your next favorite game and share your opinion.</p>

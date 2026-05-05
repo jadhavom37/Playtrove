@@ -24,6 +24,18 @@ module.exports = {
   pool,
   waitForDatabase,
   async ensureSchema() {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS users (
+        id SERIAL PRIMARY KEY,
+        username VARCHAR(60) NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    await pool.query(`
+      ALTER TABLE reviews ADD COLUMN IF NOT EXISTS user_id INT REFERENCES users(id) ON DELETE SET NULL
+    `);
+
     await pool.query("ALTER TABLE games ADD COLUMN IF NOT EXISTS game_url TEXT");
     await pool.query(
       `INSERT INTO games (title, genre, description, cover_image_url, release_year, game_url)
