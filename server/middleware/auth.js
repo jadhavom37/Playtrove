@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const { validateAccessTokenPayload } = require("../lib/accessTokenPayload");
 
 function getJwtSecret() {
   const secret = process.env.JWT_SECRET;
@@ -22,13 +23,13 @@ function authenticate(req, res, next) {
       issuer: "game-discovery-app",
       audience: "game-discovery-client",
     });
-    const userId = Number(payload.sub);
-    if (!Number.isFinite(userId) || !payload.username) {
-      return res.status(401).json({ error: "Invalid token payload" });
+    const validated = validateAccessTokenPayload(payload);
+    if (!validated.ok) {
+      return res.status(401).json({ error: validated.error });
     }
     req.user = {
-      id: userId,
-      username: payload.username,
+      id: validated.userId,
+      username: validated.username,
     };
     return next();
   } catch {

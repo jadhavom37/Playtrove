@@ -1,7 +1,16 @@
 const { Pool } = require("pg");
 
+const connectionString = process.env.DATABASE_URL;
+const defaultDbConfig = {
+  host: process.env.POSTGRES_HOST || "localhost",
+  port: Number(process.env.POSTGRES_PORT || 5432),
+  database: process.env.POSTGRES_DB || "game_discovery",
+  user: process.env.POSTGRES_USER || "postgres",
+  password: process.env.POSTGRES_PASSWORD || "postgres",
+};
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  ...(connectionString ? { connectionString } : defaultDbConfig),
 });
 
 async function waitForDatabase(maxRetries = 20, delayMs = 3000) {

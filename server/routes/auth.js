@@ -2,6 +2,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { pool } = require("../db");
+const { validateAccessTokenPayload } = require("../lib/accessTokenPayload");
 
 const router = express.Router();
 
@@ -126,14 +127,14 @@ router.get("/me", async (req, res) => {
       audience: "game-discovery-client",
     });
 
-    const userId = Number(payload.sub);
-    if (!Number.isFinite(userId)) {
-      return res.status(401).json({ error: "Invalid token" });
+    const validated = validateAccessTokenPayload(payload);
+    if (!validated.ok) {
+      return res.status(401).json({ error: validated.error });
     }
 
     const dbResult = await pool.query(
       `SELECT id, username, created_at FROM users WHERE id = $1`,
-      [userId]
+      [validated.userId]
     );
 
     if (!dbResult.rows.length) {
@@ -141,6 +142,9 @@ router.get("/me", async (req, res) => {
     }
 
     const row = dbResult.rows[0];
+    if (row.username !== validated.username) {
+      return res.status(401).json({ error: "Invalid token payload" });
+    }
     return res.json({
       user: {
         id: row.id,
