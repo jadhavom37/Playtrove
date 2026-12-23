@@ -2,11 +2,7 @@
 
 A game directory for finding your next game: browse by genre, preview screenshots, save favourites and share reviews.
 
-Built with:
-- React + Vite (`client`)
-- Node.js + Express (`server`)
-- PostgreSQL (Docker)
-- Docker Compose for all services
+Built with React, Node.js, Express, PostgreSQL and Docker.
 
 ## Features
 
@@ -20,6 +16,49 @@ Built with:
 - Accounts with a personal library of saved games
 - Write, edit and delete your own reviews (one per game)
 - "Play on itch.io" for browser games
+
+## Technical Details
+
+### Tech stack
+
+| Part | Technology |
+|---|---|
+| Client | React 18, React Router 6, Vite 5, CSS Modules |
+| Server | Node.js 20, Express 4 |
+| Database | PostgreSQL 16, using `pg` with hand-written SQL |
+| Login | JSON Web Tokens in an HttpOnly cookie, bcrypt password hashing |
+| Running it | Docker Compose, with separate development and production setups |
+
+### Architecture
+
+```mermaid
+flowchart LR
+  B[Browser: React app] -->|JSON over /api| E[Express server]
+  E -->|SQL| P[(PostgreSQL)]
+  E -->|today's puzzle picture| S[Steam image servers]
+  B -->|covers and screenshots| S
+```
+
+In development, Vite serves the client on port 3000 and the API runs on port 5000. In production, one Express server sends both the built client and the API.
+
+### Database
+
+| Table | What it holds |
+|---|---|
+| `games` | The catalogue, with tags and screenshots as arrays |
+| `users` | Usernames and password hashes |
+| `reviews` | Ratings and text, at most one per user and game |
+| `saved_games` | Each user's library |
+| `daily_games`, `daily_guesses` | The game picked for each date |
+
+The server creates missing tables and columns when it starts, then adds any new games from `server/data/catalog.json`.
+
+### How the main parts work
+
+- **Daily picks:** the first request of the day picks a game and stores it under that date. The date is the primary key, so simultaneous requests can't create two picks. Days change at midnight in New York, including daylight saving.
+- **Guessing game:** the browser sends its guesses and the server compares them with the answer, which it only reveals when the game ends.
+- **Arcade:** game rules are plain JavaScript functions, separate from the React screens. Each game is downloaded only when opened. Tic-tac-toe searches every possible move, and Four in a Row looks several moves ahead with alpha-beta search.
+- **SEO:** in production, the server adds a title, description, JSON-LD structured data and readable text to each page before React loads.
 
 ## Run Everything with Docker
 
