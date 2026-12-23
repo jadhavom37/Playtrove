@@ -1,90 +1,67 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
-import { fetchMe, login as loginRequest, register as registerRequest } from "../api";
+  fetchMe,
+  login as loginRequest,
+  logout as logoutRequest,
+  register as registerRequest,
+} from "../api";
 
-const TOKEN_KEY = "gd_auth_token";
+const RETRY_DELAY_MS = 5000;
+// Earlier versions kept the login here, where any script could read it.
+const OLD_TOKEN_KEY = "gd_auth_token";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const [user, setUser] = useState(null);
-  const [bootstrapping, setBootstrapping] = useState(Boolean(token));
+  const [bootstrapping, setBootstrapping] = useState(true);
 
   useEffect(() => {
-    if (!token) {
-      setUser(null);
-      setBootstrapping(false);
-      return undefined;
-    }
-
+    localStorage.removeItem(OLD_TOKEN_KEY);
     let cancelled = false;
+    let retryTimer;
 
     async function loadUser() {
       try {
-        const data = await fetchMe(token);
+        const data = await fetchMe();
         if (!cancelled) {
-          setUser(data.user);
+          // Someone may have logged in while this was on its way.
+          setUser((current) => current || data.user);
+          setBootstrapping(false);
         }
       } catch {
         if (!cancelled) {
-          localStorage.removeItem(TOKEN_KEY);
-          setToken(null);
-          setUser(null);
-        }
-      } finally {
-        if (!cancelled) {
-          setBootstrapping(false);
+          retryTimer = setTimeout(loadUser, RETRY_DELAY_MS);
         }
       }
     }
 
-    setBootstrapping(true);
     loadUser();
-
     return () => {
       cancelled = true;
+      clearTimeout(retryTimer);
     };
-  }, [token]);
+  }, []);
 
   const login = useCallback(async (username, password) => {
     const data = await loginRequest(username, password);
-    localStorage.setItem(TOKEN_KEY, data.token);
-    setToken(data.token);
     setUser(data.user);
-    return data;
   }, []);
 
   const register = useCallback(async (username, password) => {
     const data = await registerRequest(username, password);
-    localStorage.setItem(TOKEN_KEY, data.token);
-    setToken(data.token);
     setUser(data.user);
-    return data;
   }, []);
 
-  const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY);
-    setToken(null);
+  /** Only the server can remove the cookie, so this throws if it can't be reached. */
+  const logout = useCallback(async () => {
+    await logoutRequest();
     setUser(null);
   }, []);
 
   const value = useMemo(
-    () => ({
-      user,
-      token,
-      bootstrapping,
-      login,
-      register,
-      logout,
-    }),
-    [user, token, bootstrapping, login, register, logout]
+    () => ({ user, bootstrapping, login, register, logout }),
+    [user, bootstrapping, login, register, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

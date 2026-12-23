@@ -29,6 +29,8 @@ CREATE TABLE IF NOT EXISTS reviews (
 
 ALTER TABLE reviews ADD COLUMN IF NOT EXISTS user_id INT REFERENCES users(id) ON DELETE SET NULL;
 
+CREATE UNIQUE INDEX IF NOT EXISTS reviews_user_game_unique ON reviews (user_id, game_id);
+
 INSERT INTO games (title, genre, description, cover_image_url, release_year, game_url)
 VALUES
 ('The Witcher 3: Wild Hunt', 'RPG', 'An open-world fantasy RPG with deep storytelling and rich side quests.', 'https://images.igdb.com/igdb/image/upload/t_cover_big/co1wyy.jpg', 2015, NULL),

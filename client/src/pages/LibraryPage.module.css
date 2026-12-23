@@ -1,0 +1,48 @@
+.sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 2.25rem;
+  min-height: 70vh;
+}
+
+.sections h2 {
+  margin-bottom: 1rem;
+}
+
+.reviews {
+  display: grid;
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reviews li {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 68ch);
+  gap: 1.1rem;
+}
+
+.reviews p {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.cover {
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--raised);
+  font-size: 0.6rem;
+}
+
+.cover > span {
+  padding: 0.4rem;
+  font-size: 0.6rem;
+}
+
+.rating {
+  color: var(--score);
+  font-weight: 700;
+}

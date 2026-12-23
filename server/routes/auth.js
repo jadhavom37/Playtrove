@@ -1,68 +1,85 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
 const { pool } = require("../db");
-const { validateAccessTokenPayload } = require("../lib/accessTokenPayload");
+const { createLimiter } = require("../lib/attemptLimiter");
+const { passwordProblem } = require("../lib/passwordRules");
+const { endSession, readSession, startSession } = require("../lib/session");
 
 const router = express.Router();
 
 const SALT_ROUNDS = 10;
+const MINUTE = 60 * 1000;
+const USERNAME = /^[\p{L}\p{N} _.-]+$/u;
 
-function getJwtSecret() {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    throw new Error("JWT_SECRET is not set");
-  }
-  return secret;
+// Each login attempt counts against all three; a success is taken back.
+const loginLimits = [
+  { keyOf: (ip, name) => `${ip} ${name}`, limiter: createLimiter({ max: 5, windowMs: 15 * MINUTE }) },
+  { keyOf: (ip) => ip, limiter: createLimiter({ max: 30, windowMs: 15 * MINUTE }) },
+  // Guessing at one account from many addresses.
+  { keyOf: (_ip, name) => name, limiter: createLimiter({ max: 50, windowMs: 15 * MINUTE }) },
+];
+const registerLimit = createLimiter({ max: 10, windowMs: 60 * MINUTE });
+
+// Compared against when a username doesn't exist, so both cases take as long.
+const DUMMY_HASH = bcrypt.hashSync("no account has this password", SALT_ROUNDS);
+
+/** Non-string values become "" so they fail the "required" checks. */
+function asString(value) {
+  return typeof value === "string" ? value : "";
 }
 
-/** JWT payload carries username via custom claim. */
-function signTokenWithUsername(user) {
-  return jwt.sign(
-    { username: user.username },
-    getJwtSecret(),
-    {
-      subject: String(user.id),
-      expiresIn: process.env.JWT_EXPIRES_IN || "7d",
-      algorithm: "HS256",
-      issuer: "game-discovery-app",
-      audience: "game-discovery-client",
-    }
-  );
+function tooMany(res, seconds) {
+  const minutes = Math.ceil(seconds / 60);
+  return res
+    .status(429)
+    .set("Retry-After", String(seconds))
+    .json({
+      error: `Too many attempts. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`,
+    });
 }
 
 router.post("/register", async (req, res) => {
-  const usernameRaw = (req.body.username || "").trim();
-  const password = req.body.password;
+  const username = asString(req.body.username).trim();
+  const password = asString(req.body.password);
 
-  if (!usernameRaw || !password) {
+  if (!username || !password) {
     return res.status(400).json({ error: "Username and password are required" });
   }
-
-  if (usernameRaw.length < 3 || usernameRaw.length > 60) {
+  if (username.length < 3 || username.length > 60) {
     return res.status(400).json({ error: "Username must be between 3 and 60 characters" });
   }
+  if (!USERNAME.test(username)) {
+    return res
+      .status(400)
+      .json({ error: "Usernames can use letters, numbers, spaces, dots, dashes and underscores" });
+  }
+  const problem = passwordProblem(password, username);
+  if (problem) {
+    return res.status(400).json({ error: problem });
+  }
 
-  if (typeof password !== "string" || password.length < 8) {
-    return res.status(400).json({ error: "Password must be at least 8 characters" });
+  const wait = registerLimit.take(req.ip);
+  if (wait) {
+    return tooMany(res, wait);
   }
 
   try {
+    // "Om" and "om" would be easy to mistake for each other.
+    const taken = await pool.query("SELECT 1 FROM users WHERE LOWER(username) = LOWER($1)", [
+      username,
+    ]);
+    if (taken.rows.length) {
+      return res.status(409).json({ error: "Username already taken" });
+    }
+
     const hash = await bcrypt.hash(password, SALT_ROUNDS);
     const insertResult = await pool.query(
-      `INSERT INTO users (username, password_hash)
-       VALUES ($1, $2)
-       RETURNING id, username, created_at`,
-      [usernameRaw, hash]
+      "INSERT INTO users (username, password_hash) VALUES ($1, $2) RETURNING id, username",
+      [username, hash]
     );
-
     const user = insertResult.rows[0];
-    const token = signTokenWithUsername(user);
-
-    return res.status(201).json({
-      token,
-      user: { id: user.id, username: user.username },
-    });
+    startSession(res, user);
+    return res.status(201).json({ user });
   } catch (error) {
     if (error.code === "23505") {
       return res.status(409).json({ error: "Username already taken" });
@@ -73,87 +90,76 @@ router.post("/register", async (req, res) => {
 });
 
 router.post("/login", async (req, res) => {
-  const username = (req.body.username || "").trim();
-  const password = req.body.password;
+  const username = asString(req.body.username).trim();
+  const password = asString(req.body.password);
 
   if (!username || !password) {
     return res.status(400).json({ error: "Username and password are required" });
   }
 
+  const checks = loginLimits.map(({ keyOf, limiter }) => ({
+    limiter,
+    key: keyOf(req.ip, username.toLowerCase()),
+  }));
+  // Counted before the password is checked, so parallel guesses can't slip by.
+  for (const { limiter, key } of checks) {
+    const wait = limiter.take(key);
+    if (wait) {
+      return tooMany(res, wait);
+    }
+  }
+
   try {
     const result = await pool.query(
-      `SELECT id, username, password_hash FROM users WHERE username = $1`,
+      "SELECT id, username, password_hash FROM users WHERE username = $1",
       [username]
     );
-
-    if (!result.rows.length) {
+    const row = result.rows[0];
+    const matches = await bcrypt.compare(password, row?.password_hash || DUMMY_HASH);
+    if (!row || !matches) {
       return res.status(401).json({ error: "Invalid username or password" });
     }
 
-    const user = result.rows[0];
-    const ok = await bcrypt.compare(password, user.password_hash);
+    const [own, ...shared] = checks;
+    own.limiter.clear(own.key);
+    shared.forEach(({ limiter, key }) => limiter.giveBack(key));
 
-    if (!ok) {
-      return res.status(401).json({ error: "Invalid username or password" });
-    }
-
-    const token = signTokenWithUsername({
-      id: user.id,
-      username: user.username,
-    });
-
-    return res.json({
-      token,
-      user: { id: user.id, username: user.username },
-    });
+    const user = { id: row.id, username: row.username };
+    startSession(res, user);
+    return res.json({ user });
   } catch (error) {
+    // Our fault, not a wrong password.
+    checks.forEach(({ limiter, key }) => limiter.giveBack(key));
     console.error("POST /api/auth/login failed:", error);
     return res.status(500).json({ error: "Login failed" });
   }
 });
 
-router.get("/me", async (req, res) => {
-  const header = req.headers.authorization || "";
-  const match = header.match(/^Bearer\s+(.+)$/i);
-  const token = match ? match[1].trim() : null;
+router.post("/logout", (_req, res) => {
+  endSession(res);
+  return res.status(204).end();
+});
 
-  if (!token) {
-    return res.status(401).json({ error: "Not authenticated" });
+/** Who is signed in. `user` is null for visitors, which isn't an error. */
+router.get("/me", async (req, res) => {
+  const session = readSession(req);
+  if (!session) {
+    return res.json({ user: null });
   }
 
   try {
-    const payload = jwt.verify(token, getJwtSecret(), {
-      issuer: "game-discovery-app",
-      audience: "game-discovery-client",
-    });
-
-    const validated = validateAccessTokenPayload(payload);
-    if (!validated.ok) {
-      return res.status(401).json({ error: validated.error });
-    }
-
-    const dbResult = await pool.query(
-      `SELECT id, username, created_at FROM users WHERE id = $1`,
-      [validated.userId]
+    const result = await pool.query(
+      "SELECT id, username, created_at FROM users WHERE id = $1 AND username = $2",
+      [session.id, session.username]
     );
-
-    if (!dbResult.rows.length) {
-      return res.status(401).json({ error: "User no longer exists" });
+    if (!result.rows.length) {
+      endSession(res);
+      return res.json({ user: null });
     }
-
-    const row = dbResult.rows[0];
-    if (row.username !== validated.username) {
-      return res.status(401).json({ error: "Invalid token payload" });
-    }
-    return res.json({
-      user: {
-        id: row.id,
-        username: row.username,
-        created_at: row.created_at,
-      },
-    });
-  } catch {
-    return res.status(401).json({ error: "Invalid or expired token" });
+    return res.json({ user: result.rows[0] });
+  } catch (error) {
+    console.error("GET /api/auth/me failed:", error);
+    return res.status(500).json({ error: "Failed to load user" });
   }
 });
 

@@ -1,0 +1,98 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.head h1 {
+  overflow-wrap: anywhere;
+}
+
+.count {
+  min-height: 1.55em;
+  color: var(--muted);
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.sort select {
+  color: var(--text);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.4rem 0;
+}
+
+.filters button {
+  min-height: 44px;
+  padding: 0 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  font-weight: 600;
+}
+
+.filters button:hover {
+  border-color: var(--muted);
+}
+
+.filters button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.active {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.4rem;
+}
+
+.active .btn {
+  white-space: normal;
+}
+
+.retry {
+  margin-top: 0.8rem;
+}
+
+.results {
+  transition: opacity 0.15s;
+}
+
+.results[aria-busy="true"] {
+  opacity: 0.5;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+
+@media (max-width: 640px) {
+  .filters {
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 4px var(--gutter);
+    overflow-x: auto;
+  }
+
+  .filters button {
+    flex: none;
+  }
+}

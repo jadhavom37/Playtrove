@@ -1,0 +1,404 @@
+/* Layout every game shares: the board, then the controls. */
+.table {
+  display: grid;
+  grid-template-columns: minmax(0, 620px) minmax(230px, 300px);
+  align-items: start;
+  gap: 2rem;
+}
+
+.board {
+  display: block;
+  width: 100%;
+  max-height: 78vh;
+  border-radius: var(--radius);
+  user-select: none;
+}
+
+.side {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+
+.message {
+  min-height: 3.1em;
+}
+
+.scoreLine {
+  color: var(--muted);
+}
+
+.scoreLine b {
+  margin-right: 1rem;
+  color: var(--score);
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.turn {
+  padding-left: 0.75rem;
+  border-left: 6px solid var(--player);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.standings {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.standings li {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.45rem 0.75rem;
+  border-left: 6px solid var(--player);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.standings b {
+  margin-left: auto;
+}
+
+/* Setup and opponent choice */
+.setup {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+  max-width: 520px;
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.choice {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.choice > div,
+.toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.choice label,
+.toggle button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  cursor: var(--cursor-target);
+  font-weight: 600;
+}
+
+.choice label[data-checked="true"],
+.toggle button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.choice label:has(:focus-visible) {
+  outline: 3px solid var(--score);
+  outline-offset: 2px;
+}
+
+/* Dice and tokens */
+.die {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.5rem 1.25rem 0.5rem 0.5rem;
+  border: 3px solid var(--player);
+  border-radius: 18px;
+  background: var(--surface);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.die:hover:enabled {
+  background: var(--raised);
+}
+
+.die:disabled {
+  cursor: var(--cursor);
+}
+
+.die svg {
+  width: 62px;
+  height: 62px;
+  border-radius: 12px;
+  background: #fffdf7;
+  fill: #24100a;
+}
+
+.token {
+  transition: transform 0.35s ease-out;
+}
+
+.token[data-choice="true"] {
+  cursor: var(--cursor-target);
+}
+
+.token:focus {
+  outline: none;
+}
+
+.halo {
+  fill: none;
+  stroke: #24100a;
+  stroke-width: 0.1;
+  stroke-dasharray: 0.22 0.12;
+  animation: spin 4s linear infinite;
+}
+
+.token:focus-visible .halo {
+  stroke-width: 0.2;
+  stroke-dasharray: none;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Snake */
+.pad {
+  display: grid;
+  grid-template-areas: ". up ." "left down right";
+  gap: 0.4rem;
+}
+
+.pad button {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 56px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+  touch-action: manipulation;
+}
+
+.pad button:active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.pad [data-direction="up"] {
+  grid-area: up;
+}
+
+.pad [data-direction="left"] {
+  grid-area: left;
+}
+
+.pad [data-direction="down"] {
+  grid-area: down;
+}
+
+.pad [data-direction="right"] {
+  grid-area: right;
+}
+
+/* 2048 */
+.grid2048 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 520px;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  user-select: none;
+}
+
+.grid2048 > div {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: var(--raised);
+  color: #24100a;
+  font-size: clamp(1.5rem, 7vw, 2.6rem);
+  font-weight: 700;
+}
+
+.grid2048 > div[data-digits="4"],
+.grid2048 > div[data-digits="5"] {
+  font-size: clamp(1.1rem, 5vw, 1.9rem);
+}
+
+/* Tic-tac-toe */
+.ticTacToe {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 460px;
+}
+
+.ticTacToe button {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--accent);
+  font-family: var(--display);
+  font-size: clamp(2.4rem, 12vw, 4.5rem);
+  line-height: 1;
+}
+
+.ticTacToe button[data-mark="O"] {
+  color: var(--score);
+}
+
+.ticTacToe button:hover:enabled {
+  background: var(--raised);
+}
+
+.ticTacToe button:disabled {
+  cursor: var(--cursor);
+}
+
+.ticTacToe button[data-win="true"] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* Four in a row */
+.four {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  max-width: 580px;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: #2f6d8f;
+}
+
+.four button {
+  display: grid;
+  gap: 8px;
+  padding: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+}
+
+.four button:hover:enabled {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.four button:disabled {
+  cursor: var(--cursor);
+}
+
+.four i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.four i[data-disc="1"] {
+  background: var(--accent);
+}
+
+.four i[data-disc="2"] {
+  background: var(--score);
+}
+
+.four i[data-win="true"] {
+  box-shadow: 0 0 0 4px #fff;
+}
+
+/* Cover Match */
+.memory {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 480px;
+}
+
+.memory button {
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: var(--raised) url("/favicon.svg") center / 40% no-repeat;
+}
+
+.memory button:hover:enabled {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.memory button[data-found="true"] {
+  cursor: var(--cursor);
+  opacity: 0.55;
+}
+
+/* Minesweeper */
+.mines {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 480px;
+}
+
+.mines button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: #35586a;
+  color: var(--score);
+  font-size: clamp(1rem, 4vw, 1.3rem);
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.mines button:hover:enabled {
+  background: #44708a;
+}
+
+.mines button[data-open="true"] {
+  background: var(--surface);
+}
+
+.mines button[data-mine="true"] {
+  background: #b23a2b;
+  color: #fff;
+}
+
+.mines svg {
+  width: 60%;
+}
+
+@media (max-width: 860px) {
+  .table {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .message {
+    min-height: 1.55em;
+  }
+}

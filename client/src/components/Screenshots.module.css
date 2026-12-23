@@ -1,0 +1,63 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+
+.grid button {
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: var(--raised);
+  aspect-ratio: 16 / 9;
+}
+
+.grid button:first-child {
+  grid-area: span 2 / span 2;
+}
+
+.grid button:hover {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.viewer {
+  width: min(1200px, 94vw);
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+}
+
+.viewer::backdrop {
+  background: rgb(6 12 16 / 0.9);
+}
+
+.viewer > img {
+  width: 100%;
+  max-height: 80vh;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 1rem 0.25rem 0.25rem;
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

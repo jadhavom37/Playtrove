@@ -1,23 +1,35 @@
-.wrapper {
-  margin: 2rem 0;
-}
-
 .list {
-  list-style: none;
-  padding: 0;
   display: grid;
-  gap: 0.8rem;
+  gap: 1.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.item {
-  background: #131321;
-  border: 1px solid #2c2c44;
-  border-radius: 12px;
-  padding: 0.9rem;
+.list li + li {
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+}
+
+.list p {
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 .header {
   display: flex;
-  justify-content: space-between;
-  margin-bottom: 0.5rem;
+  align-items: baseline;
+  gap: 0.7rem;
+  margin-bottom: 0.25rem;
+}
+
+.header time {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.rating {
+  color: var(--score);
+  font-weight: 700;
 }

@@ -1,8 +1,23 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { ARCADE_INFO } from "./src/content/arcade.js";
+import { FAQ } from "./src/content/faq.js";
+import { PROFILE, STUDIO } from "./src/content/profile.js";
+
+/** Hands the site's own text to the server, which puts it in the pages it sends. */
+const contentForServer = {
+  name: "content-for-server",
+  generateBundle() {
+    this.emitFile({
+      type: "asset",
+      fileName: ".content.json",
+      source: JSON.stringify({ profile: PROFILE, studio: STUDIO, arcade: ARCADE_INFO, faq: FAQ }),
+    });
+  },
+};
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), contentForServer],
   server: {
     host: "0.0.0.0",
     port: 3000,

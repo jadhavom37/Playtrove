@@ -1,77 +1,62 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+// The published site and its API share one address.
+export const API_URL =
+  import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:5000" : "");
 
-async function parseJson(response) {
+async function request(path, { method = "GET", body } = {}) {
+  const headers = {};
+  if (body) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  let response;
+  try {
+    response = await fetch(`${API_URL}/api${path}`, {
+      method,
+      headers,
+      // Sends the login cookie, which scripts can't read.
+      credentials: "include",
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new Error("Can't reach the server. Check that it's running and try again.");
+  }
+
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(data.error || "Request failed");
+    const error = new Error(data.error || "Request failed");
+    error.status = response.status;
+    throw error;
   }
   return data;
 }
 
-export async function login(username, password) {
-  const response = await fetch(`${API_URL}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username, password }),
-  });
-  return parseJson(response);
+function queryString(params) {
+  const entries = Object.entries(params).filter(([, value]) => value);
+  return entries.length ? `?${new URLSearchParams(entries)}` : "";
 }
 
-export async function register(username, password) {
-  const response = await fetch(`${API_URL}/api/auth/register`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username, password }),
-  });
-  return parseJson(response);
-}
+export const login = (username, password) =>
+  request("/auth/login", { method: "POST", body: { username, password } });
+export const register = (username, password) =>
+  request("/auth/register", { method: "POST", body: { username, password } });
+export const logout = () => request("/auth/logout", { method: "POST" });
+export const fetchMe = () => request("/auth/me");
 
-export async function fetchMe(token) {
-  const response = await fetch(`${API_URL}/api/auth/me`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  return parseJson(response);
-}
+/** params: q, genre, tag, developer, playable, sort, page, limit */
+export const fetchGames = (params = {}) => request(`/games${queryString(params)}`);
+export const fetchGameOfTheDay = () => request("/games/today");
+export const fetchPuzzle = () => request("/guess");
+export const checkGuesses = (day, guesses) =>
+  request("/guess", { method: "POST", body: { day, guesses } });
+export const fetchGenres = () => request("/games/genres");
+export const fetchRandomGames = (params) => request(`/games/random${queryString(params)}`);
+export const fetchGameById = (id) => request(`/games/${id}`);
 
-export async function fetchGames() {
-  const response = await fetch(`${API_URL}/api/games`);
-  if (!response.ok) {
-    throw new Error("Failed to fetch games");
-  }
-  return response.json();
-}
+export const submitReview = (body) => request("/reviews", { method: "POST", body });
+export const updateReview = (id, body) =>
+  request(`/reviews/${id}`, { method: "PUT", body });
+export const deleteReview = (id) => request(`/reviews/${id}`, { method: "DELETE" });
 
-export async function searchGames(query) {
-  const response = await fetch(
-    `${API_URL}/api/games/search?q=${encodeURIComponent(query)}`
-  );
-  if (!response.ok) {
-    throw new Error("Failed to search games");
-  }
-  return response.json();
-}
-
-export async function fetchGameById(id) {
-  const response = await fetch(`${API_URL}/api/games/${id}`);
-  if (!response.ok) {
-    throw new Error("Failed to fetch game details");
-  }
-  return response.json();
-}
-
-export async function submitReview(payload, token) {
-  if (!token) {
-    throw new Error("You must be logged in to submit a review");
-  }
-
-  const response = await fetch(`${API_URL}/api/reviews`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(payload),
-  });
-
-  return parseJson(response);
-}
+export const fetchLibrary = () => request("/library");
+export const saveGame = (id) => request(`/library/${id}`, { method: "PUT" });
+export const unsaveGame = (id) => request(`/library/${id}`, { method: "DELETE" });

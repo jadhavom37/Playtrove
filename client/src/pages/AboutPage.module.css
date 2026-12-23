@@ -1,0 +1,16 @@
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+
+.answers {
+  display: grid;
+  gap: 2rem;
+  max-width: 68ch;
+}
+
+.answers p {
+  margin-top: 0.5rem;
+  color: var(--muted);
+}

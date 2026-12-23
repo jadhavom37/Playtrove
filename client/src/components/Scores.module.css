@@ -1,0 +1,12 @@
+.scores {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 0.8rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scores b {
+  color: var(--score);
+}

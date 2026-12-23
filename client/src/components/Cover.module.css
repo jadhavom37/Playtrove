@@ -1,0 +1,21 @@
+.image,
+.plate {
+  width: 100%;
+  height: 100%;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.plate {
+  display: flex;
+  align-items: flex-end;
+  padding: 0.9rem;
+  color: #fff;
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}

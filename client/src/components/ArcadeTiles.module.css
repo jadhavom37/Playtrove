@@ -1,0 +1,57 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 1.1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tiles li {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: box-shadow 0.15s;
+}
+
+.tiles li:hover {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.tiles li > div {
+  padding: 0.9rem 1.1rem 1.1rem;
+}
+
+.tiles h3 {
+  font-size: 1.12rem;
+}
+
+.tiles a {
+  text-decoration: none;
+}
+
+/* Makes the whole tile clickable. */
+.tiles a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.players {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 560px) {
+  .tiles li {
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .tiles li > svg {
+    height: 100%;
+  }
+}

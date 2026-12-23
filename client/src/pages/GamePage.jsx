@@ -1,110 +1,202 @@
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { fetchGameById, submitReview } from "../api";
-import HeaderNav from "../components/HeaderNav";
+import { useState } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { deleteReview, fetchGameById, submitReview, updateReview } from "../api";
+import Cover from "../components/Cover";
+import Icon from "../components/Icon";
 import ReviewForm from "../components/ReviewForm";
 import ReviewList from "../components/ReviewList";
+import SaveButton from "../components/SaveButton";
+import Scores from "../components/Scores";
+import Screenshots from "../components/Screenshots";
+import Shelf from "../components/Shelf";
 import { useAuth } from "../context/AuthContext";
+import { useAsync } from "../hooks/useAsync";
+import { useTitle } from "../hooks/useTitle";
+import { playLabel } from "../lib/links";
 import styles from "./GamePage.module.css";
 
-function GamePage() {
-  const { id } = useParams();
-  const { user, token } = useAuth();
-  const [game, setGame] = useState(null);
-  const [loading, setLoading] = useState(true);
+function OwnReview({ review, onChanged }) {
+  const [editing, setEditing] = useState(false);
   const [error, setError] = useState("");
 
-  async function loadGameDetails() {
+  async function handleDelete() {
+    if (!window.confirm("Delete your review? This can't be undone.")) {
+      return;
+    }
     try {
-      setError("");
-      const data = await fetchGameById(id);
-      setGame(data);
-    } catch (loadError) {
-      setError(loadError.message);
-    } finally {
-      setLoading(false);
+      await deleteReview(review.id);
+      onChanged();
+    } catch (deleteError) {
+      setError(deleteError.message);
     }
   }
 
-  useEffect(() => {
-    loadGameDetails();
-  }, [id]);
-
-  async function handleReviewSubmit({ rating, review_text }) {
-    await submitReview({ game_id: game.id, rating, review_text }, token);
-    await loadGameDetails();
-  }
-
-  if (loading) {
+  if (editing) {
     return (
-      <main className={styles.container}>
-        <HeaderNav />
-        Loading game details...
-      </main>
+      <ReviewForm
+        review={review}
+        onCancel={() => setEditing(false)}
+        onSubmit={async (values) => {
+          await updateReview(review.id, values);
+          setEditing(false);
+          onChanged();
+        }}
+      />
+    );
+  }
+  return (
+    <div className={styles.panel}>
+      <h3>Your review: {review.rating}/10</h3>
+      <p className={styles.ownText}>{review.review_text}</p>
+      {error ? (
+        <p className="errorText" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <div className={styles.actions}>
+        <button type="button" className="btn" onClick={() => setEditing(true)}>
+          Edit
+        </button>
+        <button type="button" className="btn" onClick={handleDelete}>
+          Delete
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function GamePage() {
+  const { id } = useParams();
+  const { pathname } = useLocation();
+  const { user } = useAuth();
+  const { data, error, reload } = useAsync(() => fetchGameById(id), id);
+  // While the next game loads, don't show the previous one under its URL.
+  const game = data && String(data.id) === String(Number(id)) ? data : null;
+  useTitle(game && `${game.title} (${game.release_year})`);
+
+  if (error) {
+    const missing = error.status === 404 || error.status === 400;
+    return (
+      <div className={`page ${styles.message}`}>
+        <h1>{missing ? "That game isn't in the trove" : "This game didn't load"}</h1>
+        <p>{missing ? "The link may be old, or the game was removed." : error.message}</p>
+        {missing ? (
+          <Link className="btn btnPrimary" to="/browse">
+            Browse all games
+          </Link>
+        ) : (
+          <button type="button" className="btn btnPrimary" onClick={reload}>
+            Try again
+          </button>
+        )}
+      </div>
+    );
+  }
+  if (!game) {
+    return (
+      <div className={`page ${styles.message}`} role="status">
+        Loading game…
+      </div>
     );
   }
 
-  if (error || !game) {
-    return (
-      <main className={styles.container}>
-        <HeaderNav />
-        <p>{error || "Game not found."}</p>
-        <Link to="/">Back to Homepage</Link>
-      </main>
-    );
-  }
+  const ownReview = user && game.reviews.find((review) => review.user_id === user.id);
+  const otherReviews = game.reviews.filter((review) => review !== ownReview);
 
   return (
-    <main className={styles.container}>
-      <HeaderNav />
-      <Link to="/" className={styles.backLink}>
-        ← Back to Homepage
-      </Link>
-
-      <section className={styles.hero}>
-        <img src={game.cover_image_url} alt={game.title} className={styles.cover} />
-        <div>
-          <h1>{game.title}</h1>
-          <p>{game.genre} | {game.release_year}</p>
-          <p>Average Rating: {game.average_rating}/10</p>
-          {game.game_url ? (
-            <p>
-              <a
-                href={game.game_url}
-                target="_blank"
-                rel="noreferrer"
-                className={styles.playLink}
-              >
-                Play this game on itch.io
-              </a>
+    <article>
+      <div className={styles.hero}>
+        {game.screenshots.length ? (
+          <div className={styles.backdrop}>
+            <img className="parallax" src={game.screenshots[0]} alt="" />
+          </div>
+        ) : null}
+        <div className={styles.heroInner}>
+          <div className={styles.cover}>
+            <Cover game={game} eager />
+          </div>
+          <div className={styles.summary}>
+            <h1>{game.title}</h1>
+            <p className={styles.facts}>
+              <Link to={`/browse?${new URLSearchParams({ genre: game.genre })}`}>{game.genre}</Link>
+              , {game.release_year}
+              {game.developer ? `, by ${game.developer}` : ""}
             </p>
-          ) : null}
-          <p className={styles.description}>{game.description}</p>
+            <p className={styles.description}>{game.description}</p>
+            <Scores game={game} />
+            <div className={styles.actions}>
+              {game.game_url ? (
+                <a className="btn btnPrimary" href={game.game_url} target="_blank" rel="noreferrer">
+                  <Icon name="play" filled size={16} />
+                  {playLabel(game.game_url)}
+                </a>
+              ) : null}
+              {game.steam_app_id ? (
+                <a
+                  className="btn btnPrimary"
+                  href={`https://store.steampowered.com/app/${game.steam_app_id}/`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  View on Steam
+                  <Icon name="external" size={16} />
+                </a>
+              ) : null}
+              <SaveButton game={game} />
+            </div>
+            {game.tags.length ? (
+              <ul className={styles.tags} aria-label="Tags">
+                {game.tags.map((tag) => (
+                  <li key={tag}>
+                    <Link to={`/browse?${new URLSearchParams({ tag })}`}>{tag}</Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
         </div>
-      </section>
+      </div>
 
-      <section>
-        <h2>Screenshots</h2>
-        <div className={styles.screenshotGrid}>
-          {game.screenshots.map((shot, index) => (
-            <img key={shot} src={shot} alt={`${game.title} screenshot ${index + 1}`} />
-          ))}
-        </div>
-      </section>
+      <div className={`page ${styles.sections}`}>
+        <Screenshots key={game.id} game={game} />
 
-      {user ? (
-        <ReviewForm displayName={user.username} onSubmit={handleReviewSubmit} />
-      ) : (
-        <section className={styles.authGate}>
-          <h3>Write a review</h3>
-          <p>
-            <Link to="/login">Log in</Link> or <Link to="/register">create an account</Link> to post a
-            review as yourself.
-          </p>
+        <section aria-labelledby="reviews-title">
+          <h2 id="reviews-title">Player reviews</h2>
+          <div className={styles.reviews}>
+            <div>
+              {ownReview ? (
+                <OwnReview key={ownReview.id} review={ownReview} onChanged={reload} />
+              ) : user ? (
+                <ReviewForm
+                  key={game.id}
+                  onSubmit={async (values) => {
+                    await submitReview({ game_id: game.id, ...values });
+                    reload();
+                  }}
+                />
+              ) : (
+                <div className={styles.panel}>
+                  <h3>Played it?</h3>
+                  <p>
+                    <Link className="textLink" to="/login" state={{ from: pathname }}>
+                      Log in
+                    </Link>{" "}
+                    or{" "}
+                    <Link className="textLink" to="/register" state={{ from: pathname }}>
+                      sign up
+                    </Link>{" "}
+                    to leave a review.
+                  </p>
+                </div>
+              )}
+            </div>
+            <ReviewList reviews={otherReviews} />
+          </div>
         </section>
-      )}
-      <ReviewList reviews={game.reviews} />
-    </main>
+
+        <Shelf title="More like this" games={game.similar} />
+      </div>
+    </article>
   );
 }
 

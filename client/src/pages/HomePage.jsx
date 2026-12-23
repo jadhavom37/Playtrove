@@ -1,72 +1,141 @@
-import { useEffect, useState } from "react";
-import { fetchGames, searchGames } from "../api";
-import SearchBar from "../components/SearchBar";
-import GameCard from "../components/GameCard";
-import TopRated from "../components/TopRated";
-import HeaderNav from "../components/HeaderNav";
+import { Link } from "react-router-dom";
+import { ARCADE_GAMES } from "../arcade/registry";
+import { fetchGames, fetchGenres } from "../api";
+import AboutDeveloper from "../components/AboutDeveloper";
+import ArcadeTiles from "../components/ArcadeTiles";
+import Cover from "../components/Cover";
+import GameOfTheDay from "../components/GameOfTheDay";
+import GuessTeaser from "../components/GuessTeaser";
+import GameRoller from "../components/GameRoller";
+import Icon from "../components/Icon";
+import PartnerStudio from "../components/PartnerStudio";
+import Shelf from "../components/Shelf";
+import Spotlight from "../components/Spotlight";
+import { STUDIO } from "../content/profile";
+import { useAsync } from "../hooks/useAsync";
+import { useTitle } from "../hooks/useTitle";
 import styles from "./HomePage.module.css";
 
+const SPOTLIGHT_SIZE = 5;
+const ARCADE_PREVIEW = 4;
+
+async function loadHome() {
+  const [top, playable, newest, coop, relaxing, studio, genres] = await Promise.all([
+    fetchGames({ sort: "critics", limit: 24 }),
+    fetchGames({ playable: "1", sort: "newest", limit: 4 }),
+    fetchGames({ sort: "newest", limit: 16 }),
+    fetchGames({ tag: "Co-op", limit: 16 }),
+    fetchGames({ tag: "Relaxing", limit: 16 }),
+    fetchGames({ developer: STUDIO.name, sort: "newest", limit: 4 }),
+    fetchGenres(),
+  ]);
+  const spotlight = top.games.filter((game) => game.screenshots.length).slice(0, SPOTLIGHT_SIZE);
+  return {
+    spotlight,
+    // Skip what the spotlight already shows.
+    top: top.games.filter((game) => !spotlight.includes(game)),
+    playable: playable.games,
+    newest: newest.games,
+    coop: coop.games,
+    relaxing: relaxing.games,
+    studio: studio.games,
+    genres,
+  };
+}
+
 function HomePage() {
-  const [games, setGames] = useState([]);
-  const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  useTitle("");
+  const { data, error, reload } = useAsync(loadHome);
 
-  useEffect(() => {
-    async function loadGames() {
-      try {
-        setError("");
-        const data = await fetchGames();
-        setGames(data);
-      } catch (loadError) {
-        setError(loadError.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadGames();
-  }, []);
-
-  async function handleSearchSubmit(event) {
-    event.preventDefault();
-
-    try {
-      setError("");
-      if (!query.trim()) {
-        const all = await fetchGames();
-        setGames(all);
-        return;
-      }
-      const results = await searchGames(query);
-      setGames(results);
-    } catch (searchError) {
-      setError(searchError.message);
-    }
+  if (error) {
+    return (
+      <div className="page">
+        <h1>The shelves didn't load</h1>
+        <p className={styles.failed}>{error.message}</p>
+        <button type="button" className="btn btnPrimary" onClick={reload}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+  if (!data) {
+    return (
+      <div className={styles.loading} role="status">
+        Loading games…
+      </div>
+    );
   }
 
   return (
-    <main className={styles.container}>
-      <HeaderNav />
-      <header className={styles.header}>
-        <h1>Game Discovery & Review</h1>
-        <p>Find your next favorite game and share your opinion.</p>
-      </header>
+    <>
+      <Spotlight games={data.spotlight} />
+      <div className={`page ${styles.sections}`}>
+        <GameOfTheDay />
+        <GuessTeaser />
+        <section aria-labelledby="arcade-title">
+          <div className={styles.head}>
+            <h2 id="arcade-title">Play in the arcade</h2>
+            <Link className="textLink" to="/arcade">
+              See all {ARCADE_GAMES.length} games
+            </Link>
+          </div>
+          <ArcadeTiles games={ARCADE_GAMES.slice(0, ARCADE_PREVIEW)} />
+        </section>
 
-      <SearchBar value={query} onChange={setQuery} onSubmit={handleSearchSubmit} />
+        {data.playable.length ? (
+          <section aria-labelledby="playable-title">
+            <h2 id="playable-title">Indie games to play in your browser</h2>
+            <ul className={styles.playable}>
+              {data.playable.map((game) => (
+                <li key={game.id}>
+                  <div className={styles.playArt}>
+                    <Cover game={game} />
+                  </div>
+                  <div>
+                    <h3>
+                      <Link to={`/games/${game.id}`}>{game.title}</Link>
+                    </h3>
+                    <p>{game.description}</p>
+                    <a
+                      className="btn btnPrimary"
+                      href={game.game_url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <Icon name="play" filled size={16} />
+                      Play on itch.io
+                      <span className="srOnly">: {game.title}, opens in a new tab</span>
+                    </a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
-      <TopRated games={games} />
+        <Shelf title="Critics' favourites" games={data.top} to="/browse?sort=critics" />
+        <GameRoller genres={data.genres} />
+        <Shelf title="Newest releases" games={data.newest} to="/browse?sort=newest" />
 
-      <section>
-        <h2>All Games</h2>
-        {loading ? <p>Loading games...</p> : null}
-        {error ? <p className={styles.error}>{error}</p> : null}
-        <div className={styles.grid}>
-          {games.map((game) => (
-            <GameCard key={game.id} game={game} />
-          ))}
-        </div>
-      </section>
-    </main>
+        <section aria-labelledby="genres-title">
+          <h2 id="genres-title">Browse by genre</h2>
+          <ul className={styles.genres}>
+            {data.genres.map(({ genre, count }) => (
+              <li key={genre}>
+                <Link to={`/browse?${new URLSearchParams({ genre })}`}>
+                  {genre} <span>{count}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <Shelf title="Better with a friend" games={data.coop} to="/browse?tag=Co-op" />
+        <Shelf title="Wind down" games={data.relaxing} to="/browse?tag=Relaxing" />
+        <PartnerStudio games={data.studio} />
+        <AboutDeveloper />
+      </div>
+    </>
   );
 }
 

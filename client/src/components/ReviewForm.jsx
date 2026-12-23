@@ -1,64 +1,79 @@
 import { useState } from "react";
 import styles from "./ReviewForm.module.css";
 
-function ReviewForm({ displayName, onSubmit }) {
-  const [form, setForm] = useState({
-    rating: "",
-    review_text: "",
-  });
+const RATINGS = Array.from({ length: 10 }, (_, index) => index + 1);
+
+/** Writes a new review, or edits `review` when one is given. */
+function ReviewForm({ review, onSubmit, onCancel }) {
+  const [rating, setRating] = useState(review?.rating ?? 0);
+  const [text, setText] = useState(review?.review_text ?? "");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setError("");
-
-    if (!form.rating || !form.review_text.trim()) {
-      setError("Please add a rating and your review text.");
+    if (!rating || !text.trim()) {
+      setError("Pick a rating and write a few words.");
       return;
     }
 
+    setError("");
     setLoading(true);
     try {
-      await onSubmit({
-        rating: Number(form.rating),
-        review_text: form.review_text.trim(),
-      });
-      setForm({ rating: "", review_text: "" });
+      await onSubmit({ rating, review_text: text.trim() });
     } catch (submitError) {
       setError(submitError.message);
-    } finally {
       setLoading(false);
     }
   }
 
   return (
-    <section className={styles.wrapper}>
-      <h3>Write a Review</h3>
-      <p className={styles.hint}>
-        Posting as <strong>{displayName}</strong>
-      </p>
-      <form onSubmit={handleSubmit} className={styles.form}>
-        <input
-          type="number"
-          min="1"
-          max="10"
-          placeholder="Rating (1-10)"
-          value={form.rating}
-          onChange={(event) => setForm({ ...form, rating: event.target.value })}
-        />
+    <form onSubmit={handleSubmit} className={styles.form}>
+      <h3>{review ? "Edit your review" : "Write a review"}</h3>
+      <fieldset className={styles.rating}>
+        <legend>Your rating{rating ? `: ${rating} out of 10` : ""}</legend>
+        <div className={styles.scale}>
+          {RATINGS.map((value) => (
+            <label key={value} data-filled={value <= rating}>
+              <input
+                type="radio"
+                name="rating"
+                className="srOnly"
+                value={value}
+                checked={value === rating}
+                onChange={() => setRating(value)}
+              />
+              {value}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label className={styles.text}>
+        Your review
         <textarea
+          className="field"
           rows="4"
-          placeholder="Share your thoughts..."
-          value={form.review_text}
-          onChange={(event) => setForm({ ...form, review_text: event.target.value })}
+          maxLength={4000}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
         />
-        {error && <p className={styles.error}>{error}</p>}
-        <button type="submit" disabled={loading}>
-          {loading ? "Submitting..." : "Submit Review"}
+      </label>
+      {error ? (
+        <p className="errorText" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <div className={styles.actions}>
+        <button type="submit" className="btn btnPrimary" disabled={loading}>
+          {loading ? "Saving…" : review ? "Save changes" : "Post review"}
         </button>
-      </form>
-    </section>
+        {onCancel ? (
+          <button type="button" className="btn" onClick={onCancel}>
+            Cancel
+          </button>
+        ) : null}
+      </div>
+    </form>
   );
 }
 

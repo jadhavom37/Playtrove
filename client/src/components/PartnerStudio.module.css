@@ -1,0 +1,64 @@
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 2rem;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border-radius: 22px;
+  background: #4a1722;
+}
+
+.intro {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+
+.studio :global(.btn):not(:global(.btnPrimary)) {
+  border-color: #a35564;
+  background: none;
+}
+
+.games {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.games li {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #2c0d14;
+}
+
+/* Phone screenshots, side by side. */
+.art {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.art > * {
+  height: auto;
+  aspect-ratio: 9 / 16;
+}
+
+.copy {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  padding: 1.1rem;
+}
+
+.copy h3 {
+  font-size: 1.2rem;
+}
+
+@media (max-width: 800px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,52 @@
+.head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.7rem;
+}
+
+.arrows {
+  display: flex;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.arrows button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: none;
+}
+
+.arrows button:hover {
+  border-color: var(--muted);
+}
+
+.track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(140px, 40vw, 185px);
+  gap: 1.1rem;
+  margin: 0 -0.4rem;
+  /* Room for the hover ring, which overflow would clip. */
+  padding: 0.4rem 0.4rem 1rem;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.track > li {
+  scroll-snap-align: start;
+  scroll-margin-left: 0.4rem;
+}
+
+@media (hover: none) {
+  .arrows {
+    display: none;
+  }
+}
