@@ -1,12 +1,12 @@
 # The published version: one server for both the website and the API.
-FROM node:24-alpine AS client
+FROM node:26-alpine AS client
 WORKDIR /client
 COPY client/package*.json ./
 RUN npm ci
 COPY client ./
 RUN npm run build
 
-FROM node:24-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production STATIC_DIR=/app/public
 WORKDIR /app
 COPY server/package*.json ./
