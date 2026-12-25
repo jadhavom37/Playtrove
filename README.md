@@ -66,7 +66,7 @@ The server creates missing tables and columns when it starts, then adds any new 
 
 ## Run Everything with Docker
 
-1. Make sure Docker Desktop is installed and running.
+1. Make sure Docker Desktop is installed and running, and Node.js is installed.
 2. Create `.env` with random secrets: `node server/scripts/setupSecrets.js`
 3. From the root folder, run:
 
@@ -154,7 +154,8 @@ docker compose exec -e TEST_DATABASE_URL=postgresql://USER:PASSWORD@postgres:543
 - Logging out ends that account's sessions on every device.
 - The app uses a limited database account, `playtrove_app`, not the superuser.
 - Each account gets a recovery code at sign-up, for setting a new password. It works once and only its hash is stored.
-- One address can make 300 requests a minute. Change it with `REQUESTS_PER_MINUTE`.
+- One visitor can make 300 requests a minute. For the published version, change it with `REQUESTS_PER_MINUTE`.
+- Limits count a whole IPv6 network as one visitor, because one connection has billions of addresses.
 - The server won't start with a missing, short or example `JWT_SECRET`.
 
 ## Add More Games
@@ -187,7 +188,7 @@ The text and links at the bottom of the homepage are in `client/src/content/prof
 | `GET /api/games/today` | Game of the day, and when the next one arrives (midnight in New York) |
 | `GET /api/guess`, `POST /api/guess` | Today's puzzle, and results for `{ "day", "guesses": [gameId] }` |
 | `GET /api/guess/picture` | The puzzle's screenshot |
-| `GET /api/games/:id` | One game with reviews and similar games |
+| `GET /api/games/:id` | One game with its newest 100 reviews and similar games |
 | `POST /api/auth/register`, `POST /api/auth/login` | Log in and set the login cookie |
 | `POST /api/auth/logout` | End this account's sessions on every device |
 | `POST /api/auth/recover` | Set a new password with `{ "username", "code", "password" }` |
@@ -198,6 +199,7 @@ The text and links at the bottom of the homepage are in `client/src/content/prof
 | `PUT /api/reviews/:id`, `DELETE /api/reviews/:id` | Change or delete your own review |
 | `POST /api/reviews/:id/report` | Report a review: `spam`, `abuse`, `spoiler` or `other` |
 | `GET /api/moderation`, `DELETE /api/moderation/:reviewId/review`, `DELETE /api/moderation/:reviewId/reports` | Moderators: list reported reviews, delete one, or keep it |
+| `GET /api/health` | Whether the server can reach its database |
 | `GET /api/library` | Your saved games and reviews |
 | `PUT /api/library/:gameId`, `DELETE /api/library/:gameId` | Save or remove a game |
 
