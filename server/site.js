@@ -40,7 +40,7 @@ function html(strings, ...values) {
 function createSiteRouter(staticDir) {
   const router = express.Router();
   const template = fs.readFileSync(path.join(staticDir, "index.html"), "utf8");
-  const { profile, studio, arcade, faq } = JSON.parse(
+  const { profile, studio, arcade, faq, privacy } = JSON.parse(
     fs.readFileSync(path.join(staticDir, ".content.json"), "utf8")
   );
   const siteUrl = (process.env.SITE_URL || `http://localhost:${process.env.PORT || 5000}`).replace(
@@ -367,10 +367,22 @@ function createSiteRouter(staticDir) {
     })
   );
 
+  router.get("/privacy", (_req, res) =>
+    send(res, {
+      title: "Privacy · Playtrove",
+      description: "What Playtrove stores about you, who can see it and how to delete it.",
+      canonical: "/privacy",
+      body: html`${siteLinks}<h1>Privacy</h1>
+        ${privacy.map(({ title, text }) => html`<h2>${title}</h2>${text.map((line) => html`<p>${line}</p>`)}`)}`,
+    })
+  );
+
   for (const [url, title] of [
     ["/login", "Log in"],
     ["/register", "Sign up"],
     ["/library", "Library"],
+    ["/recover", "Reset your password"],
+    ["/account", "Your account"],
   ]) {
     router.get(url, (_req, res) =>
       send(res, {
@@ -400,6 +412,7 @@ function createSiteRouter(staticDir) {
       "/arcade",
       "/guess",
       "/about",
+      "/privacy",
       ...arcade.map((game) => `/arcade/${game.slug}`),
       ...genres.map(({ genre }) => `/browse?${new URLSearchParams({ genre })}`),
       ...games.rows.map(({ id }) => `/games/${id}`),

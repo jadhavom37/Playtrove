@@ -1,10 +1,11 @@
 import { useCallback, useState } from "react";
+import { readStored, writeStored } from "../lib/storage";
 
 /** Best score kept in this browser. Pass lowerIsBetter for turns or time. */
 export function useBestScore(game, lowerIsBetter = false) {
   const key = `playtrove_best_${game}`;
   const [best, setBest] = useState(() => {
-    const stored = Number(localStorage.getItem(key));
+    const stored = Number(readStored(key));
     return stored > 0 ? stored : null;
   });
 
@@ -15,7 +16,7 @@ export function useBestScore(game, lowerIsBetter = false) {
         if (score <= 0 || !beats) {
           return current;
         }
-        localStorage.setItem(key, String(score));
+        writeStored(key, String(score));
         return score;
       });
     },

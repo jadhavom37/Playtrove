@@ -1,0 +1,38 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 76ch);
+  align-content: start;
+  gap: 1.5rem;
+  min-height: 70vh;
+}
+
+.list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.facts {
+  color: var(--muted);
+}
+
+.text {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}

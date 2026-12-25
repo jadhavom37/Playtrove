@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
+import RecoveryCode from "../components/RecoveryCode";
 import { useAuth } from "../context/AuthContext";
 import { useTitle } from "../hooks/useTitle";
 import styles from "./AuthPage.module.css";
@@ -32,10 +33,21 @@ function AuthPage({ mode }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [code, setCode] = useState("");
   useTitle(copy.submit);
 
-  // Also what sends people back to where they were after signing in.
-  if (user) {
+  if (code) {
+    return (
+      <div className={styles.wrap}>
+        <h1>Welcome to Playtrove</h1>
+        <p className={styles.lead}>One last thing before you start: your recovery code.</p>
+        <RecoveryCode code={code} onDone={() => setCode("")} />
+      </div>
+    );
+  }
+  // Also what sends people back to where they were after signing in. Someone who
+  // is signing up right now has to see their recovery code first.
+  if (user && !(isRegister && loading)) {
     return <Navigate to={state?.from || "/"} replace />;
   }
 
@@ -44,7 +56,12 @@ function AuthPage({ mode }) {
     setError("");
     setLoading(true);
     try {
-      await (isRegister ? register : login)(username.trim(), password);
+      if (isRegister) {
+        setCode(await register(username.trim(), password));
+        setLoading(false);
+      } else {
+        await login(username.trim(), password);
+      }
     } catch (submitError) {
       setError(submitError.message);
       setLoading(false);
@@ -96,6 +113,21 @@ function AuthPage({ mode }) {
           {copy.other.label}
         </Link>
       </p>
+      {isRegister ? (
+        <p className={styles.lead}>
+          See what we store on the{" "}
+          <Link className="textLink" to="/privacy">
+            privacy page
+          </Link>
+          .
+        </p>
+      ) : (
+        <p className={styles.lead}>
+          <Link className="textLink" to="/recover">
+            Forgot your password?
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

@@ -1,6 +1,9 @@
+import { useAuth } from "../context/AuthContext";
+import ReportButton from "./ReportButton";
 import styles from "./ReviewList.module.css";
 
 function ReviewList({ reviews }) {
+  const { user } = useAuth();
   if (!reviews.length) {
     return <p className="notice">No reviews from other players yet.</p>;
   }
@@ -16,6 +19,7 @@ function ReviewList({ reviews }) {
             </time>
           </div>
           <p>{review.review_text}</p>
+          {user ? <ReportButton review={review} /> : null}
         </li>
       ))}
     </ul>

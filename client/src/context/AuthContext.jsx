@@ -1,10 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
+  deleteAccount as deleteAccountRequest,
   fetchMe,
   login as loginRequest,
   logout as logoutRequest,
+  recover as recoverRequest,
   register as registerRequest,
 } from "../api";
+import { removeStored } from "../lib/storage";
 
 const RETRY_DELAY_MS = 5000;
 // Earlier versions kept the login here, where any script could read it.
@@ -17,7 +20,7 @@ export function AuthProvider({ children }) {
   const [bootstrapping, setBootstrapping] = useState(true);
 
   useEffect(() => {
-    localStorage.removeItem(OLD_TOKEN_KEY);
+    removeStored(OLD_TOKEN_KEY);
     let cancelled = false;
     let retryTimer;
 
@@ -48,9 +51,23 @@ export function AuthProvider({ children }) {
     setUser(data.user);
   }, []);
 
+  /** Returns the recovery code, which has to be shown now or never. */
   const register = useCallback(async (username, password) => {
     const data = await registerRequest(username, password);
     setUser(data.user);
+    return data.recovery_code;
+  }, []);
+
+  /** Sets a new password and returns the next recovery code. */
+  const recover = useCallback(async (username, code, password) => {
+    const data = await recoverRequest(username, code, password);
+    setUser(data.user);
+    return data.recovery_code;
+  }, []);
+
+  const deleteAccount = useCallback(async (password) => {
+    await deleteAccountRequest(password);
+    setUser(null);
   }, []);
 
   /** Only the server can remove the cookie, so this throws if it can't be reached. */
@@ -60,8 +77,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, bootstrapping, login, register, logout }),
-    [user, bootstrapping, login, register, logout]
+    () => ({ user, bootstrapping, login, register, recover, logout, deleteAccount }),
+    [user, bootstrapping, login, register, recover, logout, deleteAccount]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

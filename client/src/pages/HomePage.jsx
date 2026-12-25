@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ARCADE_GAMES } from "../arcade/registry";
-import { fetchGames, fetchGenres } from "../api";
+import { fetchGames, fetchGenres, fetchRandomGames } from "../api";
 import AboutDeveloper from "../components/AboutDeveloper";
 import ArcadeTiles from "../components/ArcadeTiles";
 import Cover from "../components/Cover";
@@ -10,6 +10,7 @@ import GameRoller from "../components/GameRoller";
 import Icon from "../components/Icon";
 import PartnerStudio from "../components/PartnerStudio";
 import Shelf from "../components/Shelf";
+import SpinShelf from "../components/SpinShelf";
 import Spotlight from "../components/Spotlight";
 import { STUDIO } from "../content/profile";
 import { useAsync } from "../hooks/useAsync";
@@ -18,9 +19,10 @@ import styles from "./HomePage.module.css";
 
 const SPOTLIGHT_SIZE = 5;
 const ARCADE_PREVIEW = 4;
+const SPIN_SHELF_SIZE = 10;
 
 async function loadHome() {
-  const [top, playable, newest, coop, relaxing, studio, genres] = await Promise.all([
+  const [top, playable, newest, coop, relaxing, studio, genres, mix] = await Promise.all([
     fetchGames({ sort: "critics", limit: 24 }),
     fetchGames({ playable: "1", sort: "newest", limit: 4 }),
     fetchGames({ sort: "newest", limit: 16 }),
@@ -28,6 +30,7 @@ async function loadHome() {
     fetchGames({ tag: "Relaxing", limit: 16 }),
     fetchGames({ developer: STUDIO.name, sort: "newest", limit: 4 }),
     fetchGenres(),
+    fetchRandomGames({ limit: SPIN_SHELF_SIZE }),
   ]);
   const spotlight = top.games.filter((game) => game.screenshots.length).slice(0, SPOTLIGHT_SIZE);
   return {
@@ -40,6 +43,7 @@ async function loadHome() {
     relaxing: relaxing.games,
     studio: studio.games,
     genres,
+    mix,
   };
 }
 
@@ -70,6 +74,7 @@ function HomePage() {
     <>
       <Spotlight games={data.spotlight} />
       <div className={`page ${styles.sections}`}>
+        {data.mix.length > 2 ? <SpinShelf games={data.mix} /> : null}
         <GameOfTheDay />
         <GuessTeaser />
         <section aria-labelledby="arcade-title">

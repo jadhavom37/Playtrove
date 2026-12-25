@@ -15,8 +15,9 @@ function cookieOptions() {
   };
 }
 
+/** `user` needs id, username and session_version; logging out raises the version. */
 function startSession(res, user) {
-  const token = jwt.sign({ username: user.username }, process.env.JWT_SECRET, {
+  const token = jwt.sign({ username: user.username, v: user.session_version }, process.env.JWT_SECRET, {
     subject: String(user.id),
     expiresIn: process.env.JWT_EXPIRES_IN || "7d",
     algorithm: "HS256",
@@ -32,7 +33,7 @@ function endSession(res) {
   res.clearCookie(COOKIE, cookieOptions());
 }
 
-/** The signed-in user as { id, username }, or null. */
+/** What the login cookie says: { id, username, version }, or null. Check the version too. */
 function readSession(req) {
   const prefix = `${COOKIE}=`;
   const pair = (req.headers.cookie || "").split(/;\s*/).find((part) => part.startsWith(prefix));
@@ -45,7 +46,7 @@ function readSession(req) {
       ...JWT_NAMES,
     });
     const { ok, userId, username } = validateAccessTokenPayload(payload);
-    return ok ? { id: userId, username } : null;
+    return ok ? { id: userId, username, version: payload.v } : null;
   } catch {
     return null;
   }

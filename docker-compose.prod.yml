@@ -2,32 +2,77 @@
 #   docker compose -f docker-compose.prod.yml up --build
 name: playtrove-prod
 
+# Without a limit, logs would slowly fill the disk.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
 services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Run node server/scripts/setupSecrets.js first}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./server/sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./server/sql/zz-app-role.sql:/docker-entrypoint-initdb.d/zz-app-role.sql:ro
 
   app:
     build: .
     restart: unless-stopped
+    logging: *logging
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      DATABASE_URL: postgresql://playtrove_app:${APP_DB_PASSWORD:?Run node server/scripts/setupSecrets.js first}@postgres:5432/${POSTGRES_DB}
       JWT_SECRET: ${JWT_SECRET:?Run node server/scripts/setupSecrets.js first}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       SITE_URL: ${SITE_URL:-http://localhost:8080}
       CLIENT_URL: ${SITE_URL:-http://localhost:8080}
       TRUST_PROXY: ${TRUST_PROXY:-0}
+      REQUESTS_PER_MINUTE: ${REQUESTS_PER_MINUTE:-300}
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
     depends_on:
       - postgres
     ports:
-      - "8080:5000"
+      # Only this computer, so visitors have to come through your HTTPS proxy.
+      - "127.0.0.1:8080:5000"
+
+  # Saves the database to ./backups every day and keeps two weeks.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: playtrove_app
+      PGPASSWORD: ${APP_DB_PASSWORD:?Run node server/scripts/setupSecrets.js first}
+    depends_on:
+      - postgres
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        while true; do
+          file="/backups/playtrove-$$(date +%F).dump"
+          if pg_dump --format=custom --file="$$file.part"; then
+            mv "$$file.part" "$$file"
+            find /backups -name 'playtrove-*.dump' -mtime +13 -delete
+            echo "Saved $$file"
+            sleep 86400
+          else
+            rm -f "$$file.part"
+            echo "Backup failed, trying again in a minute"
+            sleep 60
+          fi
+        done
 
 volumes:
   postgres_data:

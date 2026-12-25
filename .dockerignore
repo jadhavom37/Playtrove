@@ -3,3 +3,7 @@
 **/.env
 .git
 .idea
+backups
+.backups
+server/test
+client/test

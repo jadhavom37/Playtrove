@@ -2,11 +2,13 @@ const express = require("express");
 const { pool } = require("../db");
 const { ensureGameOfTheDay, getToday } = require("../lib/daily");
 const { GAME_SELECT, SORTS, parseId } = require("../lib/gameQueries");
+const { readSession } = require("../lib/session");
 
 const router = express.Router();
 
 const DEFAULT_LIMIT = 24;
 const MAX_LIMIT = 60;
+const MAX_REVIEWS = 100;
 
 // Repeated params (?q=a&q=b) arrive as an array, so only accept strings.
 function asString(value) {
@@ -145,8 +147,10 @@ router.get("/:id", async (req, res) => {
         `SELECT id, game_id, user_id, username, rating, review_text, created_at
          FROM reviews
          WHERE game_id = $1
-         ORDER BY created_at DESC`,
-        [gameId]
+         ORDER BY (user_id = $2) DESC NULLS LAST, created_at DESC
+         LIMIT ${MAX_REVIEWS}`,
+        // The visitor's own review comes first, so it's never cut off.
+        [gameId, readSession(req)?.id ?? null]
       ),
       // Shared tags count once each; the same genre is worth two tags.
       pool.query(

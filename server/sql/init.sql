@@ -46,17 +46,3 @@ VALUES
 ('Dungeon Zombie Rush', 'Action', 'A fast survival challenge where you fight incoming zombie waves in dungeon arenas.', 'https://picsum.photos/seed/dungeon-zombie-rush/600/800', 2026, 'https://omyy37.itch.io/dungeon-zombie-rush'),
 ('Color Ball', 'Arcade', 'A reflex-based arcade experience centered around color timing and quick movement.', 'https://picsum.photos/seed/color-ball/600/800', 2026, 'https://omyy37.itch.io/color-ball')
 ON CONFLICT DO NOTHING;
-
-INSERT INTO reviews (game_id, username, rating, review_text)
-VALUES
-(1, 'Luna', 10, 'Still one of the best RPGs ever made.'),
-(1, 'Aiden', 9, 'Amazing storytelling and side quests.'),
-(2, 'Ravi', 10, 'Brutal but extremely rewarding combat and world design.'),
-(3, 'Mia', 8, 'Great setting and characters, now much improved.'),
-(4, 'Noah', 10, 'An unforgettable story with excellent world immersion.'),
-(5, 'Skye', 9, 'Fantastic combat and emotional journey.'),
-(6, 'Theo', 9, 'Perfect for quick sessions with long-term progression.'),
-(7, 'Ivy', 10, 'Deep roleplaying freedom and brilliant writing.'),
-(8, 'Kai', 9, 'Tight controls, gorgeous art, and excellent challenge.'),
-(10, 'Rose', 9, 'Very cozy and endlessly charming gameplay.')
-ON CONFLICT DO NOTHING;

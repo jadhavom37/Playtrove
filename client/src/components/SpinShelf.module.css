@@ -1,0 +1,204 @@
+.shelf {
+  text-align: center;
+}
+
+.hint {
+  margin-top: 0.4rem;
+  color: var(--muted);
+}
+
+.stage {
+  --w: clamp(140px, 17vw, 200px);
+  --h: calc(var(--w) * 1.5);
+  --d: calc(var(--w) * 0.14);
+  --lean-x: 0deg;
+  --lean-y: 0deg;
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: calc(var(--h) * 1.5);
+  margin: 0 calc(var(--gutter) * -1);
+  overflow: hidden;
+  perspective: 1200px;
+  perspective-origin: 50% 32%;
+  cursor: var(--cursor-target);
+  /* Swiping up and down still scrolls the page on a phone. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lean,
+.ring,
+.slot,
+.box {
+  transform-style: preserve-3d;
+}
+
+.lean {
+  width: var(--w);
+  height: var(--h);
+  transform: rotateX(var(--lean-x)) rotateY(var(--lean-y));
+  transition: transform 0.35s ease-out;
+}
+
+.ring {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: translateZ(calc(var(--w) * var(--spread) * -1)) rotateX(-3deg)
+    rotateY(var(--angle, 0deg));
+}
+
+.slot {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(var(--at)) translateZ(calc(var(--w) * var(--spread)));
+}
+
+.box {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.7s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+
+.box[data-turned="true"] {
+  transform: translateZ(calc(var(--w) * 0.35)) rotateY(180deg);
+}
+
+@media (hover: hover) {
+  .stage:not([data-dragging="true"]) .slot:hover .box:not([data-turned="true"]) {
+    transform: translateY(-10px) translateZ(calc(var(--w) * 0.12)) rotateY(-14deg);
+  }
+}
+
+.face {
+  position: absolute;
+  overflow: hidden;
+  background: var(--spine);
+  backface-visibility: hidden;
+}
+
+/* Boxes further away sit in the dark. */
+.face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  opacity: var(--shade, 0);
+}
+
+.cover,
+.back {
+  inset: 0;
+}
+
+.cover {
+  transform: translateZ(calc(var(--d) / 2));
+}
+
+.cover > * {
+  width: 100%;
+  height: 100%;
+}
+
+.back {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.2rem 1.1rem;
+  box-shadow: inset 0 0 0 5px var(--spine);
+  background: var(--raised);
+  font-size: clamp(0.75rem, 1.1vw, 0.9rem);
+  line-height: 1.4;
+  text-align: left;
+  transform: rotateY(180deg) translateZ(calc(var(--d) / 2));
+}
+
+.back strong {
+  font-size: 1.15em;
+  line-height: 1.2;
+}
+
+.back small {
+  margin-top: auto;
+  color: var(--score);
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.spineLeft,
+.spineRight {
+  top: 0;
+  left: calc((var(--w) - var(--d)) / 2);
+  display: flex;
+  align-items: center;
+  width: var(--d);
+  height: var(--h);
+  padding: 0.7rem 0;
+  color: #fff;
+  font-size: calc(var(--d) * 0.42);
+  font-weight: 700;
+  line-height: var(--d);
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+.spineLeft {
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+}
+
+.spineRight {
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
+}
+
+.top,
+.bottom {
+  top: calc((var(--h) - var(--d)) / 2);
+  left: 0;
+  width: var(--w);
+  height: var(--d);
+}
+
+.top {
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2));
+}
+
+.bottom {
+  transform: rotateX(-90deg) translateZ(calc(var(--h) / 2));
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.controls button {
+  width: 44px;
+  padding: 0;
+}
+
+.current {
+  width: min(20rem, 58vw);
+}
+
+.current h3 {
+  overflow: hidden;
+  font-size: 1.15rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.current p {
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}

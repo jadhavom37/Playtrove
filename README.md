@@ -12,9 +12,11 @@ Built with React, Node.js, Express, PostgreSQL and Docker.
 - Game of the day, the same for everyone, with a countdown to the next one
 - Arcade with eight built-in games: Ludo, Snakes and Ladders, Snake, 2048, Four in a Row, Tic-tac-toe, Cover Match and Minesweeper
 - Guess the game: a daily puzzle with a blurred screenshot, six guesses, clues and streaks
+- Spin the shelf: ten game boxes in 3D to drag, throw and turn over
 - "Roll for it": a reel that picks a random game
 - Accounts with a personal library of saved games
-- Write, edit and delete your own reviews (one per game)
+- Write, edit and delete your own reviews (one per game), and report other people's
+- Password recovery without an email address, and account deletion
 - "Play on itch.io" for browser games
 
 ## Technical Details
@@ -23,8 +25,8 @@ Built with React, Node.js, Express, PostgreSQL and Docker.
 
 | Part | Technology |
 |---|---|
-| Client | React 18, React Router 6, Vite 5, CSS Modules |
-| Server | Node.js 20, Express 4 |
+| Client | React 18, React Router 7, Vite 6, CSS Modules |
+| Server | Node.js 24, Express 4 |
 | Database | PostgreSQL 16, using `pg` with hand-written SQL |
 | Login | JSON Web Tokens in an HttpOnly cookie, bcrypt password hashing |
 | Running it | Docker Compose, with separate development and production setups |
@@ -46,9 +48,10 @@ In development, Vite serves the client on port 3000 and the API runs on port 500
 | Table | What it holds |
 |---|---|
 | `games` | The catalogue, with tags and screenshots as arrays |
-| `users` | Usernames and password hashes |
+| `users` | Usernames, and hashes of passwords and recovery codes |
 | `reviews` | Ratings and text, at most one per user and game |
 | `saved_games` | Each user's library |
+| `review_reports` | Reviews that players reported |
 | `daily_games`, `daily_guesses` | The game picked for each date |
 
 The server creates missing tables and columns when it starts, then adds any new games from `server/data/catalog.json`.
@@ -58,6 +61,7 @@ The server creates missing tables and columns when it starts, then adds any new 
 - **Daily picks:** the first request of the day picks a game and stores it under that date. The date is the primary key, so simultaneous requests can't create two picks. Days change at midnight in New York, including daylight saving.
 - **Guessing game:** the browser sends its guesses and the server compares them with the answer, which it only reveals when the game ends.
 - **Arcade:** game rules are plain JavaScript functions, separate from the React screens. Each game is downloaded only when opened. Tic-tac-toe searches every possible move, and Four in a Row looks several moves ahead with alpha-beta search.
+- **3D shelf:** CSS 3D transforms, with a small script for dragging, throwing and settling. No 3D library is needed. It stays still for people who prefer less motion.
 - **SEO:** in production, the server adds a title, description, JSON-LD structured data and readable text to each page before React loads.
 
 ## Run Everything with Docker
@@ -76,6 +80,14 @@ docker compose up --build
 
 An existing database is upgraded when the server starts. Accounts and reviews are kept.
 
+If your database is from before the app had its own limited database account, run these once first:
+
+```bash
+node server/scripts/setupSecrets.js
+docker compose up -d postgres
+docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/zz-app-role.sql'
+```
+
 ## Publish It
 
 `docker-compose.prod.yml` builds the published version: one server for the website and the API, with its own database.
@@ -84,17 +96,65 @@ An existing database is upgraded when the server starts. Accounts and reviews ar
 docker compose -f docker-compose.prod.yml up --build
 ```
 
-It opens at http://localhost:8080. Before going live, set these in `.env`:
+It opens at http://localhost:8080, on that computer only. To put it online, run an HTTPS proxy such as Caddy or nginx on the same machine and point it at that address.
+
+On a hosting service with its own database, use the root `Dockerfile` and set `DATABASE_URL`, `JWT_SECRET`, `SITE_URL`, `CLIENT_URL` (the same address) and `TRUST_PROXY`. The server creates its tables when it first starts.
+
+Before going live, set these in `.env`:
 
 - `SITE_URL`: the public address, starting with `https://`. Search engine links and the secure login cookie depend on it.
 - `TRUST_PROXY`: the number of proxies in front of the server, usually `1` on a hosting service. Login limits count visitors by address, so this has to be right.
 
 This version sends every page with its own title, description, structured data and readable text, plus `/sitemap.xml` and `/robots.txt`. The text comes from `client/src/content/`. The development version at port 3000 doesn't do this.
 
+### Backups
+
+`docker-compose.prod.yml` also saves the database to `backups/` every day and keeps two weeks. Copy that folder to another computer or cloud storage too, because it's lost if the server's disk is.
+
+To put a backup back, which replaces the current data:
+
+```bash
+docker compose -f docker-compose.prod.yml stop app
+docker compose -f docker-compose.prod.yml run --rm --entrypoint sh backup -c 'pg_restore --clean --if-exists --no-owner --single-transaction --dbname="$PGDATABASE" /backups/playtrove-2026-01-31.dump'
+docker compose -f docker-compose.prod.yml start app
+```
+
+### Monitoring
+
+- Point an uptime monitor at `/api/health`. It answers 503 when the database can't be reached.
+- Set `ALERT_WEBHOOK_URL` in `.env` to a Discord or Slack webhook to get a message when a request fails or the server crashes, at most one every ten minutes.
+
+## Moderation
+
+People can report reviews. To let an account check them at `/moderation`:
+
+```bash
+docker compose exec server npm run admin -- "Username"
+```
+
+For the published version, use `docker compose -f docker-compose.prod.yml exec app` instead of `docker compose exec server`. Add `--remove` at the end to take it away again.
+
+## Tests
+
+GitHub runs these on every push, together with a security check of the packages.
+
+```bash
+# Arcade rules and other browser code
+docker compose exec client npm test
+
+# The API. This empties the test database, never the real one
+docker compose exec postgres sh -c 'createdb -U "$POSTGRES_USER" playtrove_test'
+docker compose exec -e TEST_DATABASE_URL=postgresql://USER:PASSWORD@postgres:5432/playtrove_test server npm test
+```
+
 ## Login Security
 
 - Logins are kept in an HttpOnly cookie that scripts can't read. Changes sent from other sites are refused.
 - Five wrong passwords for one account block that visitor from it for 15 minutes. Limits are kept in memory, so they reset when the server restarts.
+- Logging out ends that account's sessions on every device.
+- The app uses a limited database account, `playtrove_app`, not the superuser.
+- Each account gets a recovery code at sign-up, for setting a new password. It works once and only its hash is stored.
+- One address can make 300 requests a minute. Change it with `REQUESTS_PER_MINUTE`.
 - The server won't start with a missing, short or example `JWT_SECRET`.
 
 ## Add More Games
@@ -129,10 +189,15 @@ The text and links at the bottom of the homepage are in `client/src/content/prof
 | `GET /api/guess/picture` | The puzzle's screenshot |
 | `GET /api/games/:id` | One game with reviews and similar games |
 | `POST /api/auth/register`, `POST /api/auth/login` | Log in and set the login cookie |
-| `POST /api/auth/logout` | Clear the login cookie |
+| `POST /api/auth/logout` | End this account's sessions on every device |
+| `POST /api/auth/recover` | Set a new password with `{ "username", "code", "password" }` |
+| `POST /api/auth/recovery-code` | Make a new recovery code. Needs the password |
+| `DELETE /api/auth/account` | Delete your account. Needs the password |
 | `GET /api/auth/me` | The signed-in user, or `null` |
-| `POST /api/reviews` | Add a review |
+| `POST /api/reviews` | Add a review, up to 20 an hour |
 | `PUT /api/reviews/:id`, `DELETE /api/reviews/:id` | Change or delete your own review |
+| `POST /api/reviews/:id/report` | Report a review: `spam`, `abuse`, `spoiler` or `other` |
+| `GET /api/moderation`, `DELETE /api/moderation/:reviewId/review`, `DELETE /api/moderation/:reviewId/reports` | Moderators: list reported reviews, delete one, or keep it |
 | `GET /api/library` | Your saved games and reviews |
 | `PUT /api/library/:gameId`, `DELETE /api/library/:gameId` | Save or remove a game |
 

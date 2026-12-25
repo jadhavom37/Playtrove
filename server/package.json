@@ -6,6 +6,8 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
+    "test": "node --test --test-force-exit test/*.test.js",
+    "admin": "node scripts/setAdmin.js",
     "import:steam": "node scripts/importSteam.js"
   },
   "dependencies": {

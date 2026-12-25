@@ -39,6 +39,12 @@ export const login = (username, password) =>
   request("/auth/login", { method: "POST", body: { username, password } });
 export const register = (username, password) =>
   request("/auth/register", { method: "POST", body: { username, password } });
+export const recover = (username, code, password) =>
+  request("/auth/recover", { method: "POST", body: { username, code, password } });
+export const createRecoveryCode = (password) =>
+  request("/auth/recovery-code", { method: "POST", body: { password } });
+export const deleteAccount = (password) =>
+  request("/auth/account", { method: "DELETE", body: { password } });
 export const logout = () => request("/auth/logout", { method: "POST" });
 export const fetchMe = () => request("/auth/me");
 
@@ -56,6 +62,13 @@ export const submitReview = (body) => request("/reviews", { method: "POST", body
 export const updateReview = (id, body) =>
   request(`/reviews/${id}`, { method: "PUT", body });
 export const deleteReview = (id) => request(`/reviews/${id}`, { method: "DELETE" });
+
+export const reportReview = (id, reason) =>
+  request(`/reviews/${id}/report`, { method: "POST", body: { reason } });
+
+export const fetchReports = () => request("/moderation");
+export const removeReview = (id) => request(`/moderation/${id}/review`, { method: "DELETE" });
+export const dismissReports = (id) => request(`/moderation/${id}/reports`, { method: "DELETE" });
 
 export const fetchLibrary = () => request("/library");
 export const saveGame = (id) => request(`/library/${id}`, { method: "PUT" });

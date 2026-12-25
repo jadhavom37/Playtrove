@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-do
 import { PROFILE } from "../content/profile";
 import { useAuth } from "../context/AuthContext";
 import { useLibrary } from "../context/LibraryContext";
+import ErrorBoundary from "./ErrorBoundary";
 import HitMarker from "./HitMarker";
 import Icon from "./Icon";
 import styles from "./Layout.module.css";
@@ -48,7 +49,9 @@ function Account() {
   if (user) {
     return (
       <div className={styles.account}>
-        <span className={styles.name}>{user.username}</span>
+        <Link to="/account" className={styles.name} title="Your account">
+          {user.username}
+        </Link>
         <button
           type="button"
           className="btn"
@@ -118,11 +121,14 @@ function Layout() {
         </div>
       </header>
       <main id="main" tabIndex={-1}>
-        <Outlet />
+        <ErrorBoundary key={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
       <footer className={styles.footer}>
         <p>
-          Built by {PROFILE.name}. <Link to="/about">About Playtrove</Link>. Playtrove is a fan-made directory. Game names and artwork belong to their owners. Steam
+          Built by {PROFILE.name}. <Link to="/about">About Playtrove</Link>.{" "}
+          <Link to="/privacy">Privacy</Link>. Playtrove is a fan-made directory. Game names and artwork belong to their owners. Steam
           artwork is loaded from Steam, which is not affiliated with this site.
         </p>
       </footer>

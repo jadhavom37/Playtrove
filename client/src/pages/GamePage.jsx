@@ -190,7 +190,12 @@ function GamePage() {
                 </div>
               )}
             </div>
-            <ReviewList reviews={otherReviews} />
+            <div>
+              {game.review_count > game.reviews.length ? (
+                <p className="notice">Showing the latest {game.reviews.length} reviews.</p>
+              ) : null}
+              <ReviewList reviews={otherReviews} />
+            </div>
           </div>
         </section>
 
