@@ -5,8 +5,10 @@ import { PROFILE, STUDIO } from "./profile.js";
 export const FAQ = [
   {
     question: "What is Playtrove?",
-    answer:
-      "Playtrove is a free website for finding your next video game. You can browse hundreds of games by genre, tag and critic score, look through screenshots, save favourites and write reviews.",
+    // A blank line starts a new paragraph.
+    answer: `Playtrove is game discovery, player reviews and my own project showcase, all in one place. You can browse hundreds of games by genre, tag and critic score, look through screenshots, save favourites and write reviews.
+
+My own games from itch.io are here too, and I've partnered with ${STUDIO.name} to feature the games they make. Playtrove is how I bring my passion for gaming together with my computer science background.`,
   },
   {
     question: "Who made Playtrove?",

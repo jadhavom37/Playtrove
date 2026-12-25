@@ -2,6 +2,8 @@
 
 A game directory for finding your next game: browse by genre, preview screenshots, save favourites and share reviews.
 
+It's also where I show my own games from itch.io, along with games from my partner studio, Blood Nexus Studio. Playtrove is how I bring my passion for gaming together with my computer science background.
+
 Built with React, Node.js, Express, PostgreSQL and Docker.
 
 ## Features

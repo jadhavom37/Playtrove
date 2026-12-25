@@ -359,7 +359,7 @@ function createSiteRouter(staticDir) {
         },
       ],
       body: html`${siteLinks}<h1>About Playtrove</h1>
-        ${faq.map(({ question, answer }) => html`<h2>${question}</h2><p>${answer}</p>`)}
+        ${faq.map(({ question, answer }) => html`<h2>${question}</h2>${answer.split("\n\n").map((paragraph) => html`<p>${paragraph}</p>`)}`)}
         <h2>Hi, I'm ${profile.name}</h2>
         ${profile.intro.map((text) => html`<p>${text}</p>`)}
         ${profile.work.map((item) => html`<p>${item.title}: ${item.text}</p>`)}

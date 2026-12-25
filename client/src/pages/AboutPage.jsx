@@ -12,7 +12,9 @@ function AboutPage() {
         {FAQ.map(({ question, answer }) => (
           <div key={question}>
             <h2>{question}</h2>
-            <p>{answer}</p>
+            {answer.split("\n\n").map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
           </div>
         ))}
       </div>
