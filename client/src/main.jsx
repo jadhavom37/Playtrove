@@ -9,6 +9,7 @@ import { readStored, writeStored } from "./lib/storage";
 import "./styles/global.css";
 import "./styles/cursor.css";
 import "./styles/scroll.css";
+import "./styles/trove.css";
 
 // After an update is published, a page that was already open asks for files that
 // no longer exist. Reload to get the new version, but not over and over.

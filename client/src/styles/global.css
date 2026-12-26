@@ -14,6 +14,7 @@
   --display: "Unbounded", "Figtree", system-ui, sans-serif;
   --body: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --radius: 14px;
+  --header: 66px;
   --gutter: clamp(1rem, 4vw, 3rem);
 }
 
@@ -100,7 +101,8 @@ button {
   border-color: var(--muted);
 }
 
-.btn:disabled {
+.btn:disabled,
+.btn[aria-disabled="true"] {
   opacity: 0.55;
   cursor: var(--cursor);
 }
@@ -114,6 +116,62 @@ button {
 .btnPrimary:hover {
   border-color: transparent;
   background: var(--accent-strong);
+}
+
+/* The name of a button that only has an icon, on hover and keyboard focus. */
+:where([data-tip]) {
+  position: relative;
+}
+
+[data-tip]::after {
+  content: attr(data-tip) / "";
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  z-index: 5;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 0.15s;
+}
+
+[data-tip-side="end"]::after {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+[data-tip-side="top"]::after {
+  top: auto;
+  bottom: calc(100% + 0.5rem);
+}
+
+[data-tip-side="left"]::after {
+  top: 50%;
+  right: calc(100% + 0.4rem);
+  left: auto;
+  transform: translateY(-50%);
+}
+
+[data-tip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  [data-tip]:hover::after {
+    opacity: 1;
+    visibility: visible;
+  }
 }
 
 .textLink {

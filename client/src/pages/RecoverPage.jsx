@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import Field from "../components/Field";
 import RecoveryCode from "../components/RecoveryCode";
 import { useAuth } from "../context/AuthContext";
 import { useTitle } from "../hooks/useTitle";
+import { checkForm } from "../lib/formCheck";
 import styles from "./AuthPage.module.css";
 
 function RecoverPage() {
@@ -15,6 +17,9 @@ function RecoverPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (loading || !checkForm(event.currentTarget)) {
+      return;
+    }
     const values = new FormData(event.currentTarget);
     setError("");
     setLoading(true);
@@ -43,33 +48,24 @@ function RecoverPage() {
       <p className={styles.lead}>
         Use the recovery code you saved when you signed up. This logs you out on every other device.
       </p>
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <label>
-          Username
-          <input className="field" name="username" autoComplete="username" maxLength={60} required />
-        </label>
-        <label>
-          Recovery code
-          <input className="field" name="code" autoComplete="off" maxLength={60} required />
-        </label>
-        <label>
-          New password
-          <input
-            className="field"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            required
-          />
-          <small>At least 8 characters</small>
-        </label>
+      <form className={styles.form} noValidate onSubmit={handleSubmit}>
+        <Field label="Username" name="username" autoComplete="username" maxLength={60} required />
+        <Field label="Recovery code" name="code" autoComplete="off" maxLength={60} required />
+        <Field
+          label="New password"
+          hint="At least 8 characters"
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          minLength={8}
+          required
+        />
         {error ? (
           <p className="errorText" role="alert">
             {error}
           </p>
         ) : null}
-        <button className="btn btnPrimary" type="submit" disabled={loading}>
+        <button className="btn btnPrimary" type="submit" aria-disabled={loading}>
           {loading ? "Changing password…" : "Change password"}
         </button>
       </form>

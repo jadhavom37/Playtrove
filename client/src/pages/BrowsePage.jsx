@@ -2,6 +2,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { fetchGames, fetchGenres } from "../api";
 import GameGrid from "../components/GameGrid";
 import Icon from "../components/Icon";
+import Skeleton from "../components/Skeleton";
 import { useAsync } from "../hooks/useAsync";
 import { useTitle } from "../hooks/useTitle";
 import styles from "./BrowsePage.module.css";
@@ -155,6 +156,8 @@ function BrowsePage() {
             </nav>
           ) : null}
         </div>
+      ) : loading ? (
+        <Skeleton label="Loading games…" cards={12} />
       ) : null}
     </div>
   );

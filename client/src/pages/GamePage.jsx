@@ -9,18 +9,26 @@ import SaveButton from "../components/SaveButton";
 import Scores from "../components/Scores";
 import Screenshots from "../components/Screenshots";
 import Shelf from "../components/Shelf";
+import Skeleton from "../components/Skeleton";
 import { useAuth } from "../context/AuthContext";
 import { useAsync } from "../hooks/useAsync";
+import { useConfirm } from "../hooks/useConfirm";
 import { useTitle } from "../hooks/useTitle";
 import { playLabel } from "../lib/links";
 import styles from "./GamePage.module.css";
 
-function OwnReview({ review, onChanged }) {
+function OwnReview({ review, game, onChanged }) {
   const [editing, setEditing] = useState(false);
+  const [ask, dialog] = useConfirm();
   const [error, setError] = useState("");
 
   async function handleDelete() {
-    if (!window.confirm("Delete your review? This can't be undone.")) {
+    const sure = await ask({
+      title: `Delete your review of ${game.title}?`,
+      text: "This can't be undone.",
+      action: "Delete review",
+    });
+    if (!sure) {
       return;
     }
     try {
@@ -55,12 +63,13 @@ function OwnReview({ review, onChanged }) {
       ) : null}
       <div className={styles.actions}>
         <button type="button" className="btn" onClick={() => setEditing(true)}>
-          Edit
+          Edit review
         </button>
         <button type="button" className="btn" onClick={handleDelete}>
-          Delete
+          Delete review
         </button>
       </div>
+      {dialog}
     </div>
   );
 }
@@ -94,8 +103,8 @@ function GamePage() {
   }
   if (!game) {
     return (
-      <div className={`page ${styles.message}`} role="status">
-        Loading game…
+      <div className="page">
+        <Skeleton label="Loading game…" picture />
       </div>
     );
   }
@@ -165,10 +174,11 @@ function GamePage() {
           <div className={styles.reviews}>
             <div>
               {ownReview ? (
-                <OwnReview key={ownReview.id} review={ownReview} onChanged={reload} />
+                <OwnReview key={ownReview.id} review={ownReview} game={game} onChanged={reload} />
               ) : user ? (
                 <ReviewForm
                   key={game.id}
+                  draftKey={`playtrove-draft-${user.id}-${game.id}`}
                   onSubmit={async (values) => {
                     await submitReview({ game_id: game.id, ...values });
                     reload();

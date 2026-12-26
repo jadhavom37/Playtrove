@@ -19,6 +19,8 @@ const contentForServer = {
 
 export default defineConfig({
   plugins: [react(), contentForServer],
+  // The 3D engine is one big file, downloaded only by the homepage.
+  build: { chunkSizeWarningLimit: 600 },
   server: {
     port: 3000,
   },

@@ -14,8 +14,9 @@ Built with React, Node.js, Express, PostgreSQL and Docker.
 - Game of the day, the same for everyone, with a countdown to the next one
 - Arcade with eight built-in games: Ludo, Snakes and Ladders, Snake, 2048, Four in a Row, Tic-tac-toe, Cover Match and Minesweeper
 - Guess the game: a daily puzzle with a blurred screenshot, six guesses, clues and streaks
-- Spin the shelf: ten game boxes in 3D to drag, throw and turn over
-- "Roll for it": a reel that picks a random game
+- 3D tunnel of game boxes on the homepage: pick a mood and three games fly out, or drag to spin the wall
+- Scroll to fly through the tunnel, until its boxes line up as the Playtrove logo
+- Play Four in a Row right on the homepage
 - Accounts with a personal library of saved games
 - Write, edit and delete your own reviews (one per game), and report other people's
 - Password recovery without an email address, and account deletion
@@ -27,7 +28,7 @@ Built with React, Node.js, Express, PostgreSQL and Docker.
 
 | Part | Technology |
 |---|---|
-| Client | React 18, React Router 7, Vite 6, CSS Modules |
+| Client | React 18, React Router 7, Vite 6, CSS Modules, Three.js |
 | Server | Node.js 24, Express 4 |
 | Database | PostgreSQL 16, using `pg` with hand-written SQL |
 | Login | JSON Web Tokens in an HttpOnly cookie, bcrypt password hashing |
@@ -63,7 +64,8 @@ The server creates missing tables and columns when it starts, then adds any new 
 - **Daily picks:** the first request of the day picks a game and stores it under that date. The date is the primary key, so simultaneous requests can't create two picks. Days change at midnight in New York, including daylight saving.
 - **Guessing game:** the browser sends its guesses and the server compares them with the answer, which it only reveals when the game ends.
 - **Arcade:** game rules are plain JavaScript functions, separate from the React screens. Each game is downloaded only when opened. Tic-tac-toe searches every possible move, and Four in a Row looks several moves ahead with alpha-beta search.
-- **3D shelf:** CSS 3D transforms, with a small script for dragging, throwing and settling. No 3D library is needed. It stays still for people who prefer less motion.
+- **3D tunnel:** built with Three.js. The spot you grab stays under the pointer: for each movement, the page works out the exact angle that puts it there. Picked games are 3D boxes that follow their link on the page. Drawing stops while the tunnel is off the screen. Without WebGL, picks show as plain covers.
+- **Homepage look:** the homepage has its own colours, font and menu, in `client/src/styles/trove.css`. Its moods and texts are in `client/src/content/home.js`.
 - **SEO:** in production, the server adds a title, description, JSON-LD structured data and readable text to each page before React loads.
 
 ## Run Everything with Docker
@@ -196,6 +198,7 @@ The text and links at the bottom of the homepage are in `client/src/content/prof
 | `POST /api/auth/recover` | Set a new password with `{ "username", "code", "password" }` |
 | `POST /api/auth/recovery-code` | Make a new recovery code. Needs the password |
 | `DELETE /api/auth/account` | Delete your account. Needs the password |
+| `GET /api/games/:id/cover` | The cover, for picture hosts that block use in 3D, such as itch.io |
 | `GET /api/auth/me` | The signed-in user, or `null` |
 | `POST /api/reviews` | Add a review, up to 20 an hour |
 | `PUT /api/reviews/:id`, `DELETE /api/reviews/:id` | Change or delete your own review |

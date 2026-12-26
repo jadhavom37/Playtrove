@@ -267,6 +267,20 @@ test("moderators see reports and can keep or delete reviews", async () => {
   assert.ok(data.reviews.some((item) => item.id === second.id));
 });
 
+test("only covers from known hosts are passed on", async () => {
+  const { rows } = await pool.query(
+    `INSERT INTO games (title, genre, description, cover_image_url, release_year)
+     VALUES ('Inside', 'Test', 'Test', 'http://127.0.0.1:5432/x', 2026),
+            ('Lookalike', 'Test', 'Test', 'https://img.itch.zone.evil.example/x.png', 2026)
+     RETURNING id`
+  );
+  for (const { id } of rows) {
+    assert.equal((await call("GET", `/api/games/${id}/cover`)).status, 404);
+  }
+  await pool.query("DELETE FROM games WHERE genre = 'Test'");
+  assert.equal((await call("GET", "/api/games/abc/cover")).status, 400);
+});
+
 test("the guessing game keeps its answer until the end", async () => {
   const { data } = await call("GET", "/api/guess");
   const one = await call("POST", "/api/guess", { body: { day: data.day, guesses: [1] } });

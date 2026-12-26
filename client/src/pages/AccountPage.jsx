@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { createRecoveryCode } from "../api";
+import Field from "../components/Field";
 import RecoveryCode from "../components/RecoveryCode";
 import { useAuth } from "../context/AuthContext";
+import { useConfirm } from "../hooks/useConfirm";
 import { useTitle } from "../hooks/useTitle";
+import { checkForm } from "../lib/formCheck";
 import styles from "./AccountPage.module.css";
 
 /** Asks for the password before running `onConfirm(password)`. */
@@ -14,6 +17,9 @@ function PasswordForm({ label, busy, danger = false, onConfirm }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (loading || !checkForm(event.currentTarget)) {
+      return;
+    }
     setError("");
     setLoading(true);
     try {
@@ -25,24 +31,21 @@ function PasswordForm({ label, busy, danger = false, onConfirm }) {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
-      <label>
-        Your password
-        <input
-          className="field"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          required
-        />
-      </label>
+    <form className={styles.form} noValidate onSubmit={handleSubmit}>
+      <Field
+        label="Your password"
+        type="password"
+        autoComplete="current-password"
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        required
+      />
       {error ? (
         <p className="errorText" role="alert">
           {error}
         </p>
       ) : null}
-      <button type="submit" className={danger ? `btn ${styles.danger}` : "btn"} disabled={loading}>
+      <button type="submit" className={danger ? `btn ${styles.danger}` : "btn"} aria-disabled={loading}>
         {loading ? busy : label}
       </button>
     </form>
@@ -54,6 +57,7 @@ function AccountPage() {
   const { user, bootstrapping, deleteAccount } = useAuth();
   const [deleting, setDeleting] = useState(false);
   const [code, setCode] = useState("");
+  const [ask, dialog] = useConfirm();
 
   if (!user && !bootstrapping) {
     return deleting ? (
@@ -113,7 +117,12 @@ function AccountPage() {
           busy="Deleting…"
           danger
           onConfirm={async (password) => {
-            if (!window.confirm("Delete your account for good? This can't be undone.")) {
+            const sure = await ask({
+              title: `Delete the account “${user.username}”?`,
+              text: "Your reviews and saved games are deleted too. This can't be undone.",
+              action: "Delete account",
+            });
+            if (!sure) {
               throw new Error("Nothing was deleted.");
             }
             setDeleting(true);
@@ -121,6 +130,7 @@ function AccountPage() {
           }}
         />
       </section>
+      {dialog}
     </div>
   );
 }

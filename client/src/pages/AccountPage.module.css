@@ -24,12 +24,6 @@
 
 .form label {
   width: min(100%, 360px);
-  font-weight: 600;
-}
-
-.form input {
-  display: block;
-  margin-top: 0.35rem;
 }
 
 .danger {

@@ -2,6 +2,7 @@ import { Link, Navigate } from "react-router-dom";
 import { fetchLibrary } from "../api";
 import Cover from "../components/Cover";
 import GameGrid from "../components/GameGrid";
+import Skeleton from "../components/Skeleton";
 import { useAuth } from "../context/AuthContext";
 import { useAsync } from "../hooks/useAsync";
 import { useTitle } from "../hooks/useTitle";
@@ -21,7 +22,7 @@ function Library() {
     );
   }
   if (!data) {
-    return <p role="status">Loading your library…</p>;
+    return <Skeleton label="Loading your library…" cards={6} />;
   }
 
   return (
@@ -79,7 +80,7 @@ function LibraryPage() {
       {user ? (
         <Library />
       ) : (
-        <p role="status">Loading your library…</p>
+        <Skeleton label="Loading your library…" cards={6} />
       )}
     </div>
   );

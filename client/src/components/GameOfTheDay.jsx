@@ -40,29 +40,29 @@ function GameOfTheDay() {
   const { game } = data;
 
   return (
-    <section className={styles.today} aria-labelledby="today-title">
+    <article className={styles.today} aria-labelledby="today-title">
       <div className={styles.art}>
         <img src={game.screenshots[0]} alt="" />
       </div>
       <div className={styles.copy}>
         <div className={styles.head}>
-          <h2 id="today-title">Game of the day</h2>
+          <h3 id="today-title">Game of the day</h3>
           <p>Next pick in {formatTimeLeft(nextAt - now)}</p>
         </div>
-        <h3>{game.title}</h3>
+        <h4 className="heading-4">{game.title}</h4>
         <p className={styles.facts}>
           {game.genre}, {game.release_year}
         </p>
-        <p className={styles.description}>{game.description}</p>
+        <p>{game.description}</p>
         <Scores game={game} />
         <div className={styles.actions}>
-          <Link className="btn btnPrimary" to={`/games/${game.id}`}>
+          <Link className="btn" to={`/games/${game.id}`}>
             See today's game
           </Link>
           <SaveButton game={game} />
         </div>
       </div>
-    </section>
+    </article>
   );
 }
 

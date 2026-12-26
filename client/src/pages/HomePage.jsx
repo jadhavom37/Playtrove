@@ -1,49 +1,44 @@
+import { Suspense } from "react";
 import { Link } from "react-router-dom";
 import { ARCADE_GAMES } from "../arcade/registry";
-import { fetchGames, fetchGenres, fetchRandomGames } from "../api";
+import { fetchGames, fetchGenres } from "../api";
 import AboutDeveloper from "../components/AboutDeveloper";
-import ArcadeTiles from "../components/ArcadeTiles";
-import Cover from "../components/Cover";
 import GameOfTheDay from "../components/GameOfTheDay";
+import GameStack from "../components/GameStack";
 import GuessTeaser from "../components/GuessTeaser";
-import GameRoller from "../components/GameRoller";
 import Icon from "../components/Icon";
 import PartnerStudio from "../components/PartnerStudio";
-import Shelf from "../components/Shelf";
-import SpinShelf from "../components/SpinShelf";
-import Spotlight from "../components/Spotlight";
+import Reveal from "../components/Reveal";
+import Tagline from "../components/Tagline";
+import TroveHero from "../components/TroveHero";
+import { FAQ } from "../content/faq";
+import { STEPS, TAGLINE } from "../content/home";
 import { STUDIO } from "../content/profile";
 import { useAsync } from "../hooks/useAsync";
 import { useTitle } from "../hooks/useTitle";
 import styles from "./HomePage.module.css";
 
-const SPOTLIGHT_SIZE = 5;
-const ARCADE_PREVIEW = 4;
-const SPIN_SHELF_SIZE = 10;
+const WALL_SIZE = 30;
+const PER_RING = 8;
+const NO_GAMES = [];
+const DEMO = ARCADE_GAMES.find((game) => game.slug === "four-in-a-row");
 
 async function loadHome() {
-  const [top, playable, newest, coop, relaxing, studio, genres, mix] = await Promise.all([
-    fetchGames({ sort: "critics", limit: 24 }),
+  const [top, playable, studio, genres] = await Promise.all([
+    fetchGames({ sort: "critics", limit: WALL_SIZE }),
     fetchGames({ playable: "1", sort: "newest", limit: 4 }),
-    fetchGames({ sort: "newest", limit: 16 }),
-    fetchGames({ tag: "Co-op", limit: 16 }),
-    fetchGames({ tag: "Relaxing", limit: 16 }),
     fetchGames({ developer: STUDIO.name, sort: "newest", limit: 4 }),
     fetchGenres(),
-    fetchRandomGames({ limit: SPIN_SHELF_SIZE }),
   ]);
-  const spotlight = top.games.filter((game) => game.screenshots.length).slice(0, SPOTLIGHT_SIZE);
+  // Our own games hang between the famous ones, one in each ring of the tunnel.
+  const wall = top.games.filter((game) => !playable.games.some(({ id }) => id === game.id));
+  playable.games.forEach((game, index) => wall.splice(index * PER_RING, 0, game));
   return {
-    spotlight,
-    // Skip what the spotlight already shows.
-    top: top.games.filter((game) => !spotlight.includes(game)),
+    wall: wall.slice(0, WALL_SIZE),
+    total: top.total,
     playable: playable.games,
-    newest: newest.games,
-    coop: coop.games,
-    relaxing: relaxing.games,
     studio: studio.games,
     genres,
-    mix,
   };
 }
 
@@ -51,94 +46,130 @@ function HomePage() {
   useTitle("");
   const { data, error, reload } = useAsync(loadHome);
 
-  if (error) {
-    return (
-      <div className="page">
-        <h1>The shelves didn't load</h1>
-        <p className={styles.failed}>{error.message}</p>
-        <button type="button" className="btn btnPrimary" onClick={reload}>
-          Try again
-        </button>
-      </div>
-    );
-  }
-  if (!data) {
-    return (
-      <div className={styles.loading} role="status">
-        Loading games…
-      </div>
-    );
-  }
-
   return (
     <>
-      <Spotlight games={data.spotlight} />
-      <div className={`page ${styles.sections}`}>
-        {data.mix.length > 2 ? <SpinShelf games={data.mix} /> : null}
-        <GameOfTheDay />
-        <GuessTeaser />
-        <section aria-labelledby="arcade-title">
-          <div className={styles.head}>
-            <h2 id="arcade-title">Play in the arcade</h2>
-            <Link className="textLink" to="/arcade">
-              See all {ARCADE_GAMES.length} games
-            </Link>
+      <TroveHero games={data?.wall ?? NO_GAMES} total={data?.total} />
+      <div className={styles.sections}>
+        {error ? (
+          <div role="alert" className={styles.failed}>
+            <p>The games didn't load. {error.message}</p>
+            <button type="button" className="btn" onClick={reload}>
+              Try again
+            </button>
           </div>
-          <ArcadeTiles games={ARCADE_GAMES.slice(0, ARCADE_PREVIEW)} />
-        </section>
+        ) : null}
 
-        {data.playable.length ? (
-          <section aria-labelledby="playable-title">
-            <h2 id="playable-title">Indie games to play in your browser</h2>
-            <ul className={styles.playable}>
-              {data.playable.map((game) => (
-                <li key={game.id}>
-                  <div className={styles.playArt}>
-                    <Cover game={game} />
-                  </div>
-                  <div>
-                    <h3>
-                      <Link to={`/games/${game.id}`}>{game.title}</Link>
-                    </h3>
-                    <p>{game.description}</p>
-                    <a
-                      className="btn btnPrimary"
-                      href={game.game_url}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <Icon name="play" filled size={16} />
-                      Play on itch.io
-                      <span className="srOnly">: {game.title}, opens in a new tab</span>
-                    </a>
-                  </div>
+        <Reveal className={styles.block} aria-labelledby="play-title">
+          <div className={styles.head}>
+            <h2 id="play-title" className="heading-2">
+              Play your first game right here
+            </h2>
+            <p className="body-3">
+              Nothing to download. This is {DEMO.title}, one of {ARCADE_GAMES.length} arcade games
+              that run in your browser. <Link to="/arcade">See them all</Link>
+            </p>
+          </div>
+          <Suspense fallback={<div className={styles.waiting} role="status" aria-label="Setting up the board" />}>
+            <DEMO.Game />
+          </Suspense>
+        </Reveal>
+
+        <Reveal className={styles.block} aria-labelledby="daily-title">
+          <div className={styles.head}>
+            <h2 id="daily-title" className="heading-2">
+              Something new every midnight
+            </h2>
+            <p className="body-3">One game worth knowing and one mystery to solve, every day.</p>
+          </div>
+          <div className={styles.daily}>
+            <GameOfTheDay />
+            <GuessTeaser />
+          </div>
+        </Reveal>
+
+        <Tagline lines={TAGLINE} />
+
+        <Reveal className={styles.block} aria-labelledby="steps-title">
+          <h2 id="steps-title" className="heading-2">
+            From mood to game in three steps
+          </h2>
+          <ol className={styles.steps}>
+            {STEPS.map((step) => (
+              <li key={step.title}>
+                <h3 className="heading-5">{step.title}</h3>
+                <p className="body-3">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
+
+        {data?.playable.length ? (
+          <Reveal className={styles.block} aria-labelledby="own-title">
+            <div className={styles.head}>
+              <h2 id="own-title" className="heading-2">
+                Games we made ourselves
+              </h2>
+              <p className="body-3">Built by the developer of this site, and free to play in your browser.</p>
+            </div>
+            <GameStack games={data.playable} />
+          </Reveal>
+        ) : null}
+
+        {data?.studio.length ? (
+          <Reveal>
+            <PartnerStudio games={data.studio} />
+          </Reveal>
+        ) : null}
+
+        {data ? (
+          <Reveal className={styles.block} aria-labelledby="genres-title">
+            <h2 id="genres-title" className="heading-2">
+              Already know what you like?
+            </h2>
+            <ul className={styles.genres}>
+              {data.genres.map(({ genre, count }) => (
+                <li key={genre}>
+                  <Link to={`/browse?${new URLSearchParams({ genre })}`}>
+                    {genre} <span>{count}</span>
+                  </Link>
                 </li>
               ))}
             </ul>
-          </section>
+          </Reveal>
         ) : null}
 
-        <Shelf title="Critics' favourites" games={data.top} to="/browse?sort=critics" />
-        <GameRoller genres={data.genres} />
-        <Shelf title="Newest releases" games={data.newest} to="/browse?sort=newest" />
-
-        <section aria-labelledby="genres-title">
-          <h2 id="genres-title">Browse by genre</h2>
-          <ul className={styles.genres}>
-            {data.genres.map(({ genre, count }) => (
-              <li key={genre}>
-                <Link to={`/browse?${new URLSearchParams({ genre })}`}>
-                  {genre} <span>{count}</span>
-                </Link>
-              </li>
+        <Reveal className={styles.faq} aria-labelledby="faq-title">
+          <h2 id="faq-title" className="heading-2">
+            Good to know
+          </h2>
+          <div>
+            {FAQ.map(({ question, answer }) => (
+              <details key={question}>
+                <summary>
+                  {question}
+                  <Icon name="plus" />
+                </summary>
+                {answer.split("\n\n").map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </details>
             ))}
-          </ul>
-        </section>
+          </div>
+        </Reveal>
 
-        <Shelf title="Better with a friend" games={data.coop} to="/browse?tag=Co-op" />
-        <Shelf title="Wind down" games={data.relaxing} to="/browse?tag=Relaxing" />
-        <PartnerStudio games={data.studio} />
-        <AboutDeveloper />
+        <Reveal>
+          <AboutDeveloper />
+        </Reveal>
+
+        <Reveal className={styles.last} aria-labelledby="last-title">
+          <h2 id="last-title" className="heading-2">
+            Your next game is in here
+          </h2>
+          <Link className="btn btnPrimary" to="/browse">
+            Browse all {data?.total} games
+          </Link>
+          <p className="caption-2">Free, and no account needed</p>
+        </Reveal>
       </div>
     </>
   );

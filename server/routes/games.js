@@ -9,6 +9,12 @@ const router = express.Router();
 const DEFAULT_LIMIT = 24;
 const MAX_LIMIT = 60;
 const MAX_REVIEWS = 100;
+// These don't let a browser use their covers in 3D, so they're passed through here.
+const PASSED_HOSTS = ["img.itch.zone", "images.igdb.com"];
+const COVER_TIMEOUT_MS = 8000;
+const MAX_COVER_BYTES = 10 * 1024 * 1024;
+const MAX_KEPT_COVERS = 20;
+const covers = new Map();
 
 // Repeated params (?q=a&q=b) arrive as an array, so only accept strings.
 function asString(value) {
@@ -126,6 +132,43 @@ router.get("/today", async (_req, res) => {
   } catch (error) {
     console.error("GET /api/games/today failed:", error);
     return res.status(500).json({ error: "Failed to load the game of the day" });
+  }
+});
+
+/** The cover of a game whose picture host is in PASSED_HOSTS. */
+router.get("/:id/cover", async (req, res) => {
+  const gameId = parseId(req.params.id);
+  if (!gameId) {
+    return res.status(400).json({ error: "Invalid game id" });
+  }
+  try {
+    const found = await pool.query("SELECT cover_image_url AS url FROM games WHERE id = $1", [gameId]);
+    const url = found.rows[0]?.url;
+    const { protocol, hostname } = URL.canParse(url) ? new URL(url) : {};
+    if (protocol !== "https:" || !PASSED_HOSTS.includes(hostname)) {
+      return res.status(404).json({ error: "No cover here" });
+    }
+    if (!covers.has(url)) {
+      const response = await fetch(url, {
+        redirect: "error",
+        signal: AbortSignal.timeout(COVER_TIMEOUT_MS),
+      });
+      const type = response.headers.get("content-type") || "";
+      const size = Number(response.headers.get("content-length"));
+      if (!response.ok || !/^image\/(png|jpeg|webp|gif)$/.test(type) || size > MAX_COVER_BYTES) {
+        throw new Error(`Cover answered ${response.status} ${type} ${size}`);
+      }
+      if (covers.size >= MAX_KEPT_COVERS) {
+        covers.delete(covers.keys().next().value);
+      }
+      covers.set(url, { type, body: Buffer.from(await response.arrayBuffer()) });
+    }
+    const { type, body } = covers.get(url);
+    return res.set("Cache-Control", "public, max-age=86400").type(type).send(body);
+  } catch (error) {
+    // The browser shows a plain box instead, so this isn't worth an alert.
+    console.error("GET /api/games/:id/cover failed:", error.message);
+    return res.status(502).json({ error: "The cover didn't load" });
   }
 });
 

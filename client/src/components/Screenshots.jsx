@@ -56,13 +56,13 @@ function Screenshots({ game }) {
           <>
             <img src={shots[open]} alt={`${game.title}, screenshot ${open + 1} of ${shots.length}`} />
             <div className={styles.bar}>
-              <button type="button" className="btn" onClick={() => step(-1)} aria-label="Previous">
+              <button type="button" className="btn" onClick={() => step(-1)} aria-label="Previous" data-tip="Previous" data-tip-side="top">
                 <Icon name="left" />
               </button>
               <span>
                 {open + 1} of {shots.length}
               </span>
-              <button type="button" className="btn" onClick={() => step(1)} aria-label="Next">
+              <button type="button" className="btn" onClick={() => step(1)} aria-label="Next" data-tip="Next" data-tip-side="top">
                 <Icon name="right" />
               </button>
               <button type="button" className="btn" onClick={() => dialog.current.close()}>

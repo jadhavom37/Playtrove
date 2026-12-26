@@ -35,7 +35,7 @@ function FourInARow() {
   let message = computer ? "Your turn. You're orange." : `${NAMES[player]}'s turn.`;
   if (win) {
     const winner = board[win[0]];
-    message = computer ? (winner === 1 ? "You win!" : "The computer wins.") : `${NAMES[winner]} wins!`;
+    message = computer ? (winner === 1 ? "You win." : "The computer wins.") : `${NAMES[winner]} wins.`;
   } else if (full) {
     message = "The board is full. It's a draw.";
   } else if (waiting) {

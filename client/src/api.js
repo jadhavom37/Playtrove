@@ -56,6 +56,8 @@ export const checkGuesses = (day, guesses) =>
   request("/guess", { method: "POST", body: { day, guesses } });
 export const fetchGenres = () => request("/games/genres");
 export const fetchRandomGames = (params) => request(`/games/random${queryString(params)}`);
+/** A cover sent through our own server, for hosts that keep theirs out of WebGL. */
+export const coverPassThrough = (id) => `${API_URL}/api/games/${id}/cover`;
 export const fetchGameById = (id) => request(`/games/${id}`);
 
 export const submitReview = (body) => request("/reviews", { method: "POST", body });

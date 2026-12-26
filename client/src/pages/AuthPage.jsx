@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
+import Field from "../components/Field";
 import RecoveryCode from "../components/RecoveryCode";
 import { useAuth } from "../context/AuthContext";
 import { useTitle } from "../hooks/useTitle";
+import { checkForm } from "../lib/formCheck";
 import styles from "./AuthPage.module.css";
 
 const COPY = {
@@ -53,6 +55,9 @@ function AuthPage({ mode }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (loading || !checkForm(event.currentTarget)) {
+      return;
+    }
     setError("");
     setLoading(true);
     try {
@@ -72,38 +77,32 @@ function AuthPage({ mode }) {
     <div className={styles.wrap}>
       <h1>{copy.title}</h1>
       <p className={styles.lead}>{copy.lead}</p>
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <label>
-          Username
-          <input
-            className="field"
-            autoComplete="username"
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-            minLength={isRegister ? 3 : undefined}
-            maxLength={60}
-            required
-          />
-        </label>
-        <label>
-          Password
-          <input
-            className="field"
-            type="password"
-            autoComplete={isRegister ? "new-password" : "current-password"}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            minLength={isRegister ? 8 : undefined}
-            required
-          />
-          {isRegister ? <small>At least 8 characters</small> : null}
-        </label>
+      <form className={styles.form} noValidate onSubmit={handleSubmit}>
+        <Field
+          label="Username"
+          autoComplete="username"
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
+          minLength={isRegister ? 3 : undefined}
+          maxLength={60}
+          required
+        />
+        <Field
+          label="Password"
+          hint={isRegister ? "At least 8 characters" : undefined}
+          type="password"
+          autoComplete={isRegister ? "new-password" : "current-password"}
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          minLength={isRegister ? 8 : undefined}
+          required
+        />
         {error ? (
           <p className="errorText" role="alert">
             {error}
           </p>
         ) : null}
-        <button className="btn btnPrimary" type="submit" disabled={loading}>
+        <button className="btn btnPrimary" type="submit" aria-disabled={loading}>
           {loading ? copy.busy : copy.submit}
         </button>
       </form>

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { dismissReports, fetchReports, removeReview } from "../api";
 import { useAuth } from "../context/AuthContext";
 import { useAsync } from "../hooks/useAsync";
+import { useConfirm } from "../hooks/useConfirm";
 import { useTitle } from "../hooks/useTitle";
 import styles from "./ModerationPage.module.css";
 import NotFoundPage from "./NotFoundPage";
@@ -10,6 +11,7 @@ import NotFoundPage from "./NotFoundPage";
 function Reports() {
   const { data, error, reload } = useAsync(fetchReports);
   const [failed, setFailed] = useState("");
+  const [ask, dialog] = useConfirm();
 
   async function act(request) {
     setFailed("");
@@ -22,6 +24,17 @@ function Reports() {
       }
     }
     reload();
+  }
+
+  async function remove(review) {
+    const sure = await ask({
+      title: `Delete the review by “${review.username}”?`,
+      text: `It's about ${review.title}. This can't be undone.`,
+      action: "Delete review",
+    });
+    if (sure) {
+      act(() => removeReview(review.id));
+    }
   }
 
   if (error) {
@@ -60,10 +73,7 @@ function Reports() {
                 <button
                   type="button"
                   className="btn"
-                  onClick={() =>
-                    window.confirm("Delete this review? This can't be undone.") &&
-                    act(() => removeReview(review.id))
-                  }
+                  onClick={() => remove(review)}
                 >
                   Delete review
                 </button>
@@ -74,6 +84,7 @@ function Reports() {
       ) : (
         <p className="notice">No reviews are waiting to be checked.</p>
       )}
+      {dialog}
     </>
   );
 }

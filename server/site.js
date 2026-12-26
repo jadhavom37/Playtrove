@@ -64,6 +64,14 @@ function createSiteRouter(staticDir) {
     url: absolute("/"),
     author: { "@id": person["@id"] },
   };
+  const faqPage = {
+    "@type": "FAQPage",
+    mainEntity: faq.map(({ question, answer }) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  };
   const breadcrumbs = (...steps) => ({
     "@type": "BreadcrumbList",
     itemListElement: steps.map(([name, url], index) => ({
@@ -125,6 +133,10 @@ function createSiteRouter(staticDir) {
       ({ genre, count }) => html`<li><a href="/browse?${new URLSearchParams({ genre }).toString()}">${genre}</a>: ${count} games</li>`
     )}
   </ul>`;
+  const faqAnswers = faq.map(
+    ({ question, answer }) =>
+      html`<h2>${question}</h2>${answer.split("\n\n").map((paragraph) => html`<p>${paragraph}</p>`)}`
+  );
   const siteLinks = html`<nav>
     <a href="/">Playtrove</a> <a href="/browse">Browse</a> <a href="/arcade">Arcade</a>
     <a href="/guess">Guess the game</a> <a href="/about">About</a>
@@ -170,9 +182,9 @@ function createSiteRouter(staticDir) {
       title: "Playtrove: find your next game",
       description: `Browse ${total} games by genre, mood and critic score, play ${arcade.length} free arcade games in your browser, and guess the daily mystery game.`,
       canonical: "/",
-      schema: [itemList(top.rows)],
+      schema: [itemList(top.rows), faqPage],
       body: html`${siteLinks}
-        <h1>Playtrove: find your next game</h1>
+        <h1>Find a game for the mood you're in</h1>
         <p>Playtrove is a free game directory with ${total} games, ${arcade.length} built-in arcade games and a daily guessing game.</p>
         <h2>Critics' favourites</h2>${gameLinks(top.rows)}
         <h2>Browse by genre</h2>${genreLinks(genres)}
@@ -180,7 +192,8 @@ function createSiteRouter(staticDir) {
         <ul>${arcade.map((game) => html`<li><a href="/arcade/${game.slug}">${game.title}</a>: ${game.blurb}</li>`)}</ul>
         <h2>In partnership with ${studio.name}</h2><p>${studio.text}</p>
         <h2>Hi, I'm ${profile.name}</h2><p>${profile.role}</p>
-        ${profile.intro.map((text) => html`<p>${text}</p>`)}`,
+        ${profile.intro.map((text) => html`<p>${text}</p>`)}
+        ${faqAnswers}`,
     });
   }));
 
@@ -349,17 +362,10 @@ function createSiteRouter(staticDir) {
       description: `What Playtrove is, where its games and scores come from, and who built it: ${profile.name}, ${profile.role.charAt(0).toLowerCase()}${profile.role.slice(1)}.`,
       canonical: "/about",
       schema: [
-        {
-          "@type": "FAQPage",
-          mainEntity: faq.map(({ question, answer }) => ({
-            "@type": "Question",
-            name: question,
-            acceptedAnswer: { "@type": "Answer", text: answer },
-          })),
-        },
+        faqPage,
       ],
       body: html`${siteLinks}<h1>About Playtrove</h1>
-        ${faq.map(({ question, answer }) => html`<h2>${question}</h2>${answer.split("\n\n").map((paragraph) => html`<p>${paragraph}</p>`)}`)}
+        ${faqAnswers}
         <h2>Hi, I'm ${profile.name}</h2>
         ${profile.intro.map((text) => html`<p>${text}</p>`)}
         ${profile.work.map((item) => html`<p>${item.title}: ${item.text}</p>`)}

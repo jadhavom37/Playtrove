@@ -16,7 +16,7 @@ export const ARCADE_INFO = [
     slug: "snakes-and-ladders",
     title: "Snakes and Ladders",
     players: "2 to 4 players, or the computer",
-    blurb: "Climb the ladders, dread the snakes and reach 100 first.",
+    blurb: "Climb the ladders, avoid the snakes and reach 100 first.",
     rules: [
       "Roll the die and move forward that many squares.",
       "Land at the foot of a ladder to climb it, or on a snake's head to slide down.",
@@ -27,7 +27,7 @@ export const ARCADE_INFO = [
     slug: "snake",
     title: "Snake",
     players: "1 player",
-    blurb: "Eat, grow, and try not to bite yourself.",
+    blurb: "Eat apples to grow without hitting a wall or yourself.",
     rules: [
       "Steer with the arrow keys, W A S D, a swipe or the on-screen buttons.",
       "Each apple makes you longer and a little faster.",
@@ -49,7 +49,7 @@ export const ARCADE_INFO = [
     slug: "four-in-a-row",
     title: "Four in a Row",
     players: "1 or 2 players",
-    blurb: "Drop discs, line up four, and watch the diagonals.",
+    blurb: "Drop discs and line up four before your opponent does.",
     rules: [
       "Pick a column to drop a disc into it.",
       "Line up four of your discs in any direction to win.",
@@ -73,7 +73,7 @@ export const ARCADE_INFO = [
     slug: "minesweeper",
     title: "Minesweeper",
     players: "1 player",
-    blurb: "Clear the field using nothing but numbers and nerve.",
+    blurb: "Use the numbers to clear the field without hitting a mine.",
     rules: [
       "A number shows how many mines touch that square.",
       "Right-click to flag a mine, or switch on flag mode on a phone.",

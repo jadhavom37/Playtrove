@@ -11,6 +11,8 @@ function SaveButton({ game, compact = false }) {
       type="button"
       className={compact ? styles.compact : "btn"}
       aria-pressed={saved}
+      data-tip={compact ? (saved ? "Remove" : "Save") : undefined}
+      data-tip-side="left"
       aria-label={compact ? `Save ${game.title}` : undefined}
       onClick={() => toggleSaved(game)}
     >

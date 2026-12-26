@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { API_URL, checkGuesses, fetchPuzzle } from "../api";
 import Cover from "../components/Cover";
+import Skeleton from "../components/Skeleton";
 import { useAsync } from "../hooks/useAsync";
 import { useTitle } from "../hooks/useTitle";
 import {
@@ -217,7 +218,7 @@ function Puzzle({ puzzle, onNewPuzzle }) {
                 error.status === NEW_PUZZLE ? onNewPuzzle : () => setAttempt((count) => count + 1)
               }
             >
-              {error.status === NEW_PUZZLE ? "Load it" : "Try again"}
+              {error.status === NEW_PUZZLE ? "Load the new puzzle" : "Try again"}
             </button>
           </div>
         ) : over ? (
@@ -278,7 +279,7 @@ function GuessPage() {
       ) : puzzle ? (
         <Puzzle key={puzzle.day} puzzle={puzzle} onNewPuzzle={reload} />
       ) : (
-        <p role="status">Setting up today's puzzle…</p>
+        <Skeleton label="Setting up today's puzzle…" picture />
       )}
     </div>
   );

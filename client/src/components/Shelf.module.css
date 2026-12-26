@@ -5,6 +5,12 @@
   margin-bottom: 0.7rem;
 }
 
+.head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .arrows {
   display: flex;
   gap: 0.4rem;
@@ -46,7 +52,13 @@
 }
 
 @media (hover: none) {
-  .arrows {
+  .head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.arrows {
     display: none;
   }
 }

@@ -2,14 +2,13 @@
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   overflow: hidden;
-  border: 2px solid var(--score);
-  border-radius: 22px;
+  border-radius: 24px;
   background: var(--surface);
 }
 
 .art {
   position: relative;
-  min-height: 340px;
+  min-height: 384px;
 }
 
 .art img {
@@ -21,8 +20,10 @@
 }
 
 .copy {
-  align-self: center;
-  padding: clamp(1.25rem, 3vw, 2.25rem);
+  display: grid;
+  align-content: center;
+  gap: 16px;
+  padding: 32px;
 }
 
 .head {
@@ -30,40 +31,37 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.25rem 1rem;
-  margin-bottom: 1.25rem;
+  gap: 4px 16px;
 }
 
-.head h2 {
+.head h3 {
   color: var(--score);
+  font-size: 16px;
+  line-height: 24px;
 }
 
 .head p,
 .facts {
   color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .head p {
   font-variant-numeric: tabular-nums;
 }
 
-.copy h3 {
-  font-size: 1.6rem;
-  line-height: 1.25;
-}
-
-.description {
-  margin: 0.7rem 0 0.5rem;
+.copy h4 {
+  margin: 0;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.7rem;
-  margin-top: 1.2rem;
+  gap: 8px;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 767px) {
   .today {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -71,5 +69,9 @@
   .art {
     min-height: 0;
     aspect-ratio: 16 / 9;
+  }
+
+  .copy {
+    padding: 24px 16px;
   }
 }

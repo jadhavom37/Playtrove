@@ -22,7 +22,7 @@ export function writeStored(key, value, area = "localStorage") {
 
 export function removeStored(key) {
   try {
-    localStorage.removeItem(key);
+    globalThis.localStorage.removeItem(key);
   } catch {
     // Nothing is stored when storage is blocked.
   }

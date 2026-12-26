@@ -34,12 +34,12 @@
   overflow: hidden;
   border-radius: 8px;
   background: var(--raised);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
 }
 
 .cover > span {
   padding: 0.4rem;
-  font-size: 0.6rem;
+  font-size: 0.75rem;
 }
 
 .rating {

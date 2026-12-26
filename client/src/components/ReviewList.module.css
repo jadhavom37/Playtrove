@@ -35,7 +35,7 @@
 }
 
 .report {
-  min-height: 32px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -61,6 +61,10 @@
   align-items: center;
   gap: 0.6rem;
   margin-top: 0.6rem;
+}
+
+.reportForm label {
+  flex-basis: 100%;
 }
 
 .reportForm select {

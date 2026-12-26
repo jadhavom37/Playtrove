@@ -149,7 +149,7 @@
 }
 
 .token {
-  transition: transform 0.35s ease-out;
+  transition: transform 0.3s ease-out;
 }
 
 .token[data-choice="true"] {

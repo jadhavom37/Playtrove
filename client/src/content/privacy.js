@@ -1,5 +1,5 @@
 /** The privacy page. Keep it in step with what the server really stores. */
-export const PRIVACY_UPDATED = "25 December 2026";
+export const PRIVACY_UPDATED = "26 December 2026";
 
 export const PRIVACY = [
   {
@@ -19,7 +19,7 @@ export const PRIVACY = [
     title: "Cookies and browser storage",
     text: [
       "We use one cookie, which keeps you logged in for up to a week. There are no advertising or tracking cookies.",
-      "Arcade best scores and your guessing game streak are kept in your own browser and are never sent to an account.",
+      "Arcade best scores, your guessing game streak and unfinished reviews are kept in your own browser and are never sent to an account.",
     ],
   },
   {

@@ -41,9 +41,10 @@ function ReportButton({ review }) {
   }
   return (
     <form className={styles.reportForm} onSubmit={handleSubmit}>
+      <label htmlFor={`report-${review.id}`}>What's wrong with this review?</label>
       <select
+        id={`report-${review.id}`}
         className="field"
-        aria-label="What's wrong with this review?"
         value={reason}
         onChange={(event) => setReason(event.target.value)}
       >

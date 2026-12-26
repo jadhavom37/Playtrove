@@ -14,7 +14,11 @@ function Shelf({ title, games, to }) {
   }
 
   function scroll(direction) {
-    track.current.scrollBy({ left: direction * track.current.clientWidth * 0.8, behavior: "smooth" });
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    track.current.scrollBy({
+      left: direction * track.current.clientWidth * 0.8,
+      behavior: still ? "instant" : "smooth",
+    });
   }
 
   return (
@@ -27,10 +31,10 @@ function Shelf({ title, games, to }) {
           </Link>
         ) : null}
         <div className={styles.arrows}>
-          <button type="button" onClick={() => scroll(-1)} aria-label={`Scroll ${title} back`}>
+          <button type="button" onClick={() => scroll(-1)} aria-label={`Scroll ${title} back`} data-tip="Scroll back" data-tip-side="end">
             <Icon name="left" />
           </button>
-          <button type="button" onClick={() => scroll(1)} aria-label={`Scroll ${title} forward`}>
+          <button type="button" onClick={() => scroll(1)} aria-label={`Scroll ${title} forward`} data-tip="Scroll forward" data-tip-side="end">
             <Icon name="right" />
           </button>
         </div>

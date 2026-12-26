@@ -9,9 +9,9 @@ const SHOTS = 3;
 
 function PartnerStudio({ games }) {
   return (
-    <section className={styles.studio} aria-labelledby="studio-title">
+    <div className={styles.studio}>
       <div className={styles.intro}>
-        <h2 id="studio-title">In partnership with {STUDIO.name}</h2>
+        <h2 className="heading-3">In partnership with {STUDIO.name}</h2>
         <p>{STUDIO.text}</p>
         <a className="btn" href={STUDIO.url} target="_blank" rel="noreferrer">
           Studio page on Google Play
@@ -29,12 +29,12 @@ function PartnerStudio({ games }) {
                 ))}
             </div>
             <div className={styles.copy}>
-              <h3>
+              <h3 className="heading-5">
                 <Link to={`/games/${game.id}`}>{game.title}</Link>
               </h3>
               <p>{game.description}</p>
               {game.game_url ? (
-                <a className="btn btnPrimary" href={game.game_url} target="_blank" rel="noreferrer">
+                <a className="btn" href={game.game_url} target="_blank" rel="noreferrer">
                   {playLabel(game.game_url)}
                 </a>
               ) : null}
@@ -42,7 +42,7 @@ function PartnerStudio({ games }) {
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }
 

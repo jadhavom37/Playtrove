@@ -21,6 +21,15 @@
   background: var(--bg);
 }
 
+/* The bar itself floats; clicks beside it reach the page. */
+.floating {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  padding: 16px 16px 0;
+  pointer-events: none;
+}
+
 .bar {
   display: flex;
   align-items: center;
@@ -32,6 +41,7 @@
 
 .brand {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 0.6rem;
   font-family: var(--display);
