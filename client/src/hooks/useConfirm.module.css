@@ -1,0 +1,33 @@
+.dialog {
+  width: min(440px, 100vw - 2rem);
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.dialog::backdrop {
+  background: rgb(6 12 16 / 0.8);
+}
+
+.dialog p {
+  margin-top: 0.75rem;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* Two classes, to win over the shared button style. */
+.actions .danger {
+  border-color: transparent;
+  background: var(--danger);
+  color: var(--on-accent);
+}

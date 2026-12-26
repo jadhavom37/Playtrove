@@ -1,0 +1,198 @@
+.scene[data-flies="true"] {
+  height: 340vh;
+}
+
+.pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  overflow: clip;
+}
+
+.scene[data-flies="true"] .pin {
+  position: sticky;
+  top: 0;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s var(--curve);
+}
+
+.stage[data-ready="true"] {
+  opacity: 1;
+}
+
+.stage canvas {
+  display: block;
+  cursor: grab;
+}
+
+.stage canvas[data-over="true"] {
+  cursor: var(--cursor-target);
+}
+
+.stage canvas[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+/* The boxes behind the text can still be grabbed. */
+.copy {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 680px;
+  padding: 96px 16px 64px;
+  text-align: center;
+  pointer-events: none;
+  opacity: var(--copy, 1);
+}
+
+.copy a,
+.copy button {
+  pointer-events: auto;
+}
+
+.scene[data-flying="true"] .copy {
+  visibility: hidden;
+}
+
+.copy h1 {
+  background: linear-gradient(90deg, #ffffff, #9b9b9b);
+  background-clip: text;
+  color: transparent;
+}
+
+.copy > p {
+  max-width: 480px;
+}
+
+.found {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.picks {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.picks a {
+  display: grid;
+  gap: 16px;
+  width: min(26vw, 152px, 20svh);
+  text-decoration: none;
+}
+
+.slot {
+  display: block;
+  aspect-ratio: 2 / 3;
+}
+
+.slot > * {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.title {
+  display: -webkit-box;
+  height: 40px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.picks a:hover .title {
+  text-decoration: underline;
+}
+
+.moods {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 480px;
+}
+
+.moods button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgb(24 24 24 / 0.8);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  transition:
+    background-color 0.3s var(--curve),
+    color 0.3s var(--curve),
+    transform 0.5s var(--curve);
+}
+
+.moods button:hover {
+  background: var(--line);
+}
+
+.moods button:active {
+  transform: scale(0.98);
+}
+
+.moods button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.action {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.end {
+  position: absolute;
+  bottom: 64px;
+  opacity: var(--end, 0);
+  pointer-events: none;
+}
+
+.hint {
+  position: absolute;
+  bottom: 24px;
+  max-width: calc(100% - 32px);
+  color: var(--muted);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--curve);
+}
+
+.hint[data-show="true"] {
+  opacity: 1;
+}
+
+/* The finished logo can't be spun, but its boxes still have names. */
+.scene[data-gathered="true"] .hint[data-pointed="false"] {
+  opacity: 0;
+}
+
+@media (max-width: 767px) {
+  .copy {
+    gap: 16px;
+    padding: 80px 16px 48px;
+  }
+
+  .picks {
+    gap: 16px;
+  }
+}

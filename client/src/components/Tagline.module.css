@@ -1,0 +1,16 @@
+.tagline {
+  display: grid;
+  gap: 24px;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 96px 0;
+}
+
+.tagline span {
+  opacity: 0.3;
+  transition: opacity 0.5s var(--curve);
+}
+
+.tagline span[data-lit="true"] {
+  opacity: 1;
+}

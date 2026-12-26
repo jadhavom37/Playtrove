@@ -1,0 +1,124 @@
+/*
+ * The homepage's own look. It changes the shared colours and font, and adds the
+ * named text styles its sections use.
+ */
+.trove {
+  --bg: #000000;
+  --surface: #181818;
+  --raised: #272727;
+  --line: #313131;
+  --text: #ffffff;
+  --muted: #a3a3a3;
+  --display: "Geist", system-ui, sans-serif;
+  --body: "Geist", system-ui, sans-serif;
+  --radius: 16px;
+  --curve: cubic-bezier(0.22, 1, 0.36, 1);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+}
+
+.trove :is(h1, h2, h3) {
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.trove p {
+  text-wrap: pretty;
+}
+
+.trove .heading-1,
+.trove .heading-2,
+.trove .heading-3 {
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 40px;
+  letter-spacing: -0.03em;
+}
+
+.trove .heading-4 {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+}
+
+.trove .heading-5 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: -0.01em;
+}
+
+.trove .title-1 {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+}
+
+.trove .title-4 {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.trove .body-3 {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.trove .caption-2 {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+@media (min-width: 768px) {
+  .trove .heading-1 {
+    font-size: 60px;
+    line-height: 60px;
+  }
+
+  .trove .heading-2 {
+    font-size: 48px;
+    line-height: 48px;
+  }
+}
+
+.trove .btn {
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  transition:
+    background-color 0.3s var(--curve),
+    border-color 0.3s var(--curve),
+    transform 0.5s var(--curve);
+}
+
+.trove .btn:active {
+  transform: scale(0.98);
+}
+
+/* Sections rise into place once, when they come into view. */
+.trove .reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 0.7s var(--curve),
+    transform 0.7s var(--curve);
+}
+
+.trove .reveal[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trove .reveal {
+    transform: none;
+  }
+}

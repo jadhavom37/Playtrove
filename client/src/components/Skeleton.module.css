@@ -1,0 +1,43 @@
+/* Waits a moment, so a quick answer doesn't cause a flash. */
+.skeleton {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  animation: appear 0.2s 0.15s both;
+}
+
+.picture,
+.card i,
+.card b {
+  display: block;
+  border-radius: var(--radius);
+  background: var(--surface);
+  animation: breathe 1.2s ease-in-out infinite alternate;
+}
+
+.picture {
+  min-height: min(520px, 60vh);
+}
+
+.card i {
+  aspect-ratio: 2 / 3;
+}
+
+.card b {
+  width: 70%;
+  height: 1rem;
+  margin-top: 0.75rem;
+  border-radius: 6px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.55;
+  }
+}

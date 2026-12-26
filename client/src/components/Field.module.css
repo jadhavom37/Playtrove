@@ -1,0 +1,23 @@
+.field {
+  font-weight: 600;
+}
+
+.field input {
+  display: block;
+  margin-top: 0.35rem;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field small {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.field small:not([class]) {
+  color: var(--muted);
+}
